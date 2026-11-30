@@ -1,10 +1,25 @@
-const $ = (s, root=document) => root.querySelector(s);
-const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-let currentUser = null, selectedRole = 'student', floors = [], rooms = [], buildings = [], selectedFloor = null, selectedRoom = null;
-let supabaseClient = null, passwordRecoveryActive = false;
-let directoryMode = 'all', directoryCategory = 'All', directoryCache = [], adminReportCache = [], adminReportStatusFilter = 'All';
-let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-let calendarSelectedDate = new Date().toLocaleDateString('en-CA');
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+let currentUser = null,
+  selectedRole = "student",
+  floors = [],
+  rooms = [],
+  buildings = [],
+  selectedFloor = null,
+  selectedRoom = null;
+let supabaseClient = null,
+  passwordRecoveryActive = false;
+let directoryMode = "all",
+  directoryCategory = "All",
+  directoryCache = [],
+  adminReportCache = [],
+  adminReportStatusFilter = "All";
+let calendarMonth = new Date(
+  new Date().getFullYear(),
+  new Date().getMonth(),
+  1,
+);
+let calendarSelectedDate = new Date().toLocaleDateString("en-CA");
 
 async function api(url, options = {}) {
   const headers = new Headers(options.headers || {});
@@ -13,189 +28,314 @@ async function api(url, options = {}) {
     const { data } = await supabaseClient.auth.getSession();
 
     if (data.session?.access_token) {
-      headers.set(
-        'Authorization',
-        `Bearer ${data.session.access_token}`
-      );
+      headers.set("Authorization", `Bearer ${data.session.access_token}`);
     }
   }
 
   const response = await fetch(url, {
-    credentials: 'same-origin',
+    credentials: "same-origin",
     ...options,
-    headers
+    headers,
   });
 
-  const type = response.headers.get('content-type') || '';
-  const data = type.includes('application/json')
-    ? await response.json()
-    : {};
+  const type = response.headers.get("content-type") || "";
+  const data = type.includes("application/json") ? await response.json() : {};
 
   if (!response.ok) {
-    throw new Error(data.error || 'Something went wrong.');
+    throw new Error(data.error || "Something went wrong.");
   }
 
   return data;
 }
 async function initSupabaseClient() {
-  if (!window.supabase?.createClient) throw new Error('Supabase Auth library did not load. Refresh the page and try again.');
-  const config = await api('/api/config');
-  if (!config.supabaseUrl || !config.supabaseAnonKey) throw new Error('Supabase Auth is not configured.');
-  supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
+  if (!window.supabase?.createClient)
+    throw new Error(
+      "Supabase Auth library did not load. Refresh the page and try again.",
+    );
+  const config = await api("/api/config");
+  if (!config.supabaseUrl || !config.supabaseAnonKey)
+    throw new Error("Supabase Auth is not configured.");
+  supabaseClient = window.supabase.createClient(
+    config.supabaseUrl,
+    config.supabaseAnonKey,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    },
+  );
   supabaseClient.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY' && session) {
+    if (event === "PASSWORD_RECOVERY" && session) {
       passwordRecoveryActive = true;
-      $('#authView').classList.remove('hidden'); $('#appView').classList.add('hidden');
-      $('#loginPanel').classList.add('hidden'); $('#registerPanel').classList.add('hidden'); $('#forgotPanel').classList.add('hidden');
-      $('#resetPanel').classList.remove('hidden');
-      history.replaceState({}, document.title, `${location.pathname}?reset-password=1`);
+      $("#authView").classList.remove("hidden");
+      $("#appView").classList.add("hidden");
+      $("#loginPanel").classList.add("hidden");
+      $("#registerPanel").classList.add("hidden");
+      $("#forgotPanel").classList.add("hidden");
+      $("#resetPanel").classList.remove("hidden");
+      history.replaceState(
+        {},
+        document.title,
+        `${location.pathname}?reset-password=1`,
+      );
     }
   });
   const { data: sessionData } = await supabaseClient.auth.getSession();
-  if (new URLSearchParams(location.search).has('reset-password') && sessionData.session) {
+  if (
+    new URLSearchParams(location.search).has("reset-password") &&
+    sessionData.session
+  ) {
     passwordRecoveryActive = true;
-    $('#authView').classList.remove('hidden'); $('#appView').classList.add('hidden');
-    $('#loginPanel').classList.add('hidden'); $('#registerPanel').classList.add('hidden'); $('#forgotPanel').classList.add('hidden');
-    $('#resetPanel').classList.remove('hidden');
+    $("#authView").classList.remove("hidden");
+    $("#appView").classList.add("hidden");
+    $("#loginPanel").classList.add("hidden");
+    $("#registerPanel").classList.add("hidden");
+    $("#forgotPanel").classList.add("hidden");
+    $("#resetPanel").classList.remove("hidden");
   }
 }
-function toast(message) { const el=$('#toast'); el.textContent=message; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2800); }
-function message(el, text, success=false) { el.textContent=text; el.classList.toggle('success',success); }
-function showAuth(register=false) {
-  $('#authView').classList.remove('hidden'); $('#appView').classList.add('hidden');
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2800);
+}
+function message(el, text, success = false) {
+  el.textContent = text;
+  el.classList.toggle("success", success);
+}
+function showAuth(register = false) {
+  $("#authView").classList.remove("hidden");
+  $("#appView").classList.add("hidden");
   if (passwordRecoveryActive) {
-    $('#loginPanel').classList.add('hidden'); $('#registerPanel').classList.add('hidden'); $('#forgotPanel').classList.add('hidden');
-    $('#resetPanel').classList.remove('hidden');
+    $("#loginPanel").classList.add("hidden");
+    $("#registerPanel").classList.add("hidden");
+    $("#forgotPanel").classList.add("hidden");
+    $("#resetPanel").classList.remove("hidden");
     return;
   }
-  $('#loginPanel').classList.toggle('hidden',register); $('#registerPanel').classList.toggle('hidden',!register);
-  $('#forgotPanel').classList.add('hidden'); $('#resetPanel').classList.add('hidden');
+  $("#loginPanel").classList.toggle("hidden", register);
+  $("#registerPanel").classList.toggle("hidden", !register);
+  $("#forgotPanel").classList.add("hidden");
+  $("#resetPanel").classList.add("hidden");
 }
 function showApp() {
-  $('#authView').classList.add('hidden'); $('#appView').classList.remove('hidden');
-  $('#userBadge').textContent=`${currentUser.full_name} · ${currentUser.role}`;
-  const panel = $('#adminIntegrationPanel');
-  panel.classList.toggle('hidden', currentUser.role !== 'admin');
-  $('#adminDashboardNav').classList.toggle('hidden', currentUser.role !== 'admin');
-  $('#adminReportsPanel').classList.toggle('hidden', currentUser.role !== 'admin');
-  if (currentUser.role === 'admin') { loadIntegrationStatus(); loadAdminReports(); }
+  $("#authView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  $("#userBadge").textContent =
+    `${currentUser.full_name} · ${currentUser.role}`;
+  const panel = $("#adminIntegrationPanel");
+  panel.classList.toggle("hidden", currentUser.role !== "admin");
+  $("#adminDashboardNav").classList.toggle(
+    "hidden",
+    currentUser.role !== "admin",
+  );
+  $("#adminReportsPanel").classList.toggle(
+    "hidden",
+    currentUser.role !== "admin",
+  );
+  if (currentUser.role === "admin") {
+    loadIntegrationStatus();
+    loadAdminReports();
+  }
 }
 async function loadIntegrationStatus() {
-  const target = $('#integrationStatus');
-  if (!target || currentUser?.role !== 'admin') return;
+  const target = $("#integrationStatus");
+  if (!target || currentUser?.role !== "admin") return;
   try {
-    const status = await api('/api/integrations/status');
+    const status = await api("/api/integrations/status");
     const items = [
-      ['Supabase PostgreSQL', status.database === 'connected' ? 'Connected' : 'Unavailable', status.database === 'connected'],
-      ['Supabase Storage', status.imageStorage || 'Not configured', Boolean(status.imageStorage)],
-      ['Resend email service', status.emailNotifications === 'configured' ? 'Configured' : 'Optional · Not configured', status.emailNotifications === 'configured']
+      [
+        "Supabase PostgreSQL",
+        status.database === "connected" ? "Connected" : "Unavailable",
+        status.database === "connected",
+      ],
+      [
+        "Supabase Storage",
+        status.imageStorage || "Not configured",
+        Boolean(status.imageStorage),
+      ],
     ];
-    target.innerHTML = items.map(([name, value, ready]) => `<article class="integration-card"><b>${escapeHtml(name)}</b><p>${escapeHtml(value)}</p><span class="integration-state ${ready ? '' : 'pending'}">${ready ? '● Ready' : '● Setup needed'}</span></article>`).join('');
+    target.innerHTML = items
+      .map(
+        ([name, value, ready]) =>
+          `<article class="integration-card"><b>${escapeHtml(name)}</b><p>${escapeHtml(value)}</p><span class="integration-state ${ready ? "" : "pending"}">${ready ? "● Ready" : "● Setup needed"}</span></article>`,
+      )
+      .join("");
   } catch (error) {
     target.innerHTML = `<article class="integration-card"><b>Integration status unavailable</b><p>${escapeHtml(error.message)}</p></article>`;
   }
 }
 function applyTheme(theme) {
-  const dark = theme === 'dark';
-  document.body.classList.toggle('dark-theme', dark);
-  const button = $('#themeToggle');
-  if (button) { button.textContent = dark ? '☀ Light mode' : '☾ Dark mode'; button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
-  localStorage.setItem('findr-theme', dark ? 'dark' : 'light');
+  const dark = theme === "dark";
+  document.body.classList.toggle("dark-theme", dark);
+  ["#themeToggle", "#authThemeToggle"].forEach((selector) => {
+    const button = $(selector);
+    if (button) {
+      button.textContent = dark ? "☀ Light mode" : "☾ Dark mode";
+      button.setAttribute(
+        "aria-label",
+        dark ? "Switch to light mode" : "Switch to dark mode",
+      );
+      button.setAttribute("aria-pressed", String(dark));
+    }
+  });
+  localStorage.setItem("findr-theme", dark ? "dark" : "light");
 }
-applyTheme(localStorage.getItem('findr-theme') || 'light');
-$('#themeToggle')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-theme') ? 'light' : 'dark'));
+applyTheme(localStorage.getItem("findr-theme") || "dark");
+["#themeToggle", "#authThemeToggle"].forEach((selector) => {
+  $(selector)?.addEventListener("click", () =>
+    applyTheme(
+      document.body.classList.contains("dark-theme") ? "light" : "dark",
+    ),
+  );
+});
 
-$$('[data-rules-tab]').forEach(button => button.addEventListener('click', () => {
-  const toilet = button.dataset.rulesTab === 'toilet';
-  $$('.rules-tab').forEach(tab => { const active = tab === button; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
-  $('#roomRulesPanel').classList.toggle('hidden', toilet);
-  $('#toiletRulesPanel').classList.toggle('hidden', !toilet);
-  $('.rules-page h1').textContent = toilet ? 'Toilet Rules' : 'Room Rules';
-}));
+$$("[data-rules-tab]").forEach((button) =>
+  button.addEventListener("click", () => {
+    const toilet = button.dataset.rulesTab === "toilet";
+    $$(".rules-tab").forEach((tab) => {
+      const active = tab === button;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+    $("#roomRulesPanel").classList.toggle("hidden", toilet);
+    $("#toiletRulesPanel").classList.toggle("hidden", !toilet);
+    $(".rules-page h1").textContent = toilet ? "Toilet Rules" : "Room Rules";
+  }),
+);
 
 function go(page) {
-  $$('.page').forEach(p=>p.classList.add('hidden'));
-  $(`#${page}Page`).classList.remove('hidden');
-  $$('.nav-link[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
-  $('#mainNav').classList.remove('open');
-  if(page==='map') loadMap();
-  if(page==='report') loadReports();
-  if(page==='directory') renderDirectoryPage();
-  if(page==='home' && currentUser?.role==='admin') loadAdminReports();
-  window.scrollTo({top:0,behavior:'smooth'});
+  $$(".page").forEach((p) => p.classList.add("hidden"));
+  $(`#${page}Page`).classList.remove("hidden");
+  $$(".nav-link[data-page]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.page === page),
+  );
+  $("#mainNav").classList.remove("open");
+  if (page === "map") loadMap();
+  if (page === "report") loadReports();
+  if (page === "directory") renderDirectoryPage();
+  if (page === "home" && currentUser?.role === "admin") loadAdminReports();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
-$$('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-$$('.tab').forEach(b=>b.addEventListener('click',()=>{
-  selectedRole=b.dataset.role; $$('.tab').forEach(x=>x.classList.toggle('active',x===b));
-  $('#loginHeading').textContent=selectedRole==='admin'?'Admin Login':'Student Login';
-  $('#loginForm button[type=submit]').textContent=selectedRole==='admin'?'Login as Administrator':'Login as Student';
-}));
-document.addEventListener('click',e=>{
-  const toggle=e.target.closest('.show-password');
-  if(!toggle) return;
-  const input=toggle.parentElement.querySelector('input');
-  const visible=input.type==='password';
-  input.type=visible?'text':'password';
-  toggle.setAttribute('aria-label',visible?'Hide password':'Show password');
-  toggle.setAttribute('aria-pressed',String(visible));
-  toggle.innerHTML=visible
+$$("[data-page]").forEach((b) =>
+  b.addEventListener("click", () => go(b.dataset.page)),
+);
+$$(".tab").forEach((b) =>
+  b.addEventListener("click", () => {
+    selectedRole = b.dataset.role;
+    $$(".tab").forEach((x) => x.classList.toggle("active", x === b));
+    $("#loginHeading").textContent =
+      selectedRole === "admin" ? "Admin Login" : "Student Login";
+    $("#loginForm button[type=submit]").textContent =
+      selectedRole === "admin" ? "Login as Administrator" : "Login as Student";
+  }),
+);
+document.addEventListener("click", (e) => {
+  const toggle = e.target.closest(".show-password");
+  if (!toggle) return;
+  const input = toggle.parentElement.querySelector("input");
+  const visible = input.type === "password";
+  input.type = visible ? "text" : "password";
+  toggle.setAttribute(
+    "aria-label",
+    visible ? "Hide password" : "Show password",
+  );
+  toggle.setAttribute("aria-pressed", String(visible));
+  toggle.innerHTML = visible
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3-.5"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 });
-$('#showRegister').addEventListener('click',e=>{e.preventDefault();showAuth(true)});
-$('#showLogin').addEventListener('click',e=>{e.preventDefault();showAuth(false)});
-$('#registerRole').addEventListener('change',e=>$('#adminCodeWrap').classList.toggle('hidden',e.target.value!=='admin'));
-$('#forgotLink').addEventListener('click',e=>{
+$("#showRegister").addEventListener("click", (e) => {
   e.preventDefault();
-  $('#loginPanel').classList.add('hidden'); $('#registerPanel').classList.add('hidden'); $('#resetPanel').classList.add('hidden');
-  $('#forgotPanel').classList.remove('hidden'); $('#forgotMessage').textContent='';
+  showAuth(true);
 });
-$('#backToLogin').addEventListener('click',e=>{e.preventDefault();showAuth(false)});
-
-$('#forgotForm').addEventListener('submit', async e => {
+$("#showLogin").addEventListener("click", (e) => {
   e.preventDefault();
-  const email = String(new FormData(e.target).get('email') || '').trim().toLowerCase();
+  showAuth(false);
+});
+$("#registerRole").addEventListener("change", (e) =>
+  $("#adminCodeWrap").classList.toggle("hidden", e.target.value !== "admin"),
+);
+$("#forgotLink").addEventListener("click", (e) => {
+  e.preventDefault();
+  $("#loginPanel").classList.add("hidden");
+  $("#registerPanel").classList.add("hidden");
+  $("#resetPanel").classList.add("hidden");
+  $("#forgotPanel").classList.remove("hidden");
+  $("#forgotMessage").textContent = "";
+});
+$("#backToLogin").addEventListener("click", (e) => {
+  e.preventDefault();
+  showAuth(false);
+});
+
+$("#forgotForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = String(new FormData(e.target).get("email") || "")
+    .trim()
+    .toLowerCase();
   const submit = e.target.querySelector('button[type="submit"]');
   submit.disabled = true;
 
   try {
-    const data = await api('/api/auth/forgot-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email })
+    const data = await api("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
     });
-    message($('#forgotMessage'), data.message, true);
+    message($("#forgotMessage"), data.message, true);
   } catch (error) {
-    message($('#forgotMessage'), error.message);
+    message($("#forgotMessage"), error.message);
   } finally {
     submit.disabled = false;
   }
 });
 
-$('#resetForm').addEventListener('submit',async e=>{
-  e.preventDefault(); const f=new FormData(e.target);
-  const password=String(f.get('password')||'');
-  if(password!==String(f.get('confirm_password')||'')) return message($('#resetMessage'),'Passwords do not match.');
-  if(password.length<8) return message($('#resetMessage'),'Password must contain at least 8 characters.');
-  const submit=e.target.querySelector('button[type="submit"]'); submit.disabled=true;
+$("#resetForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const password = String(f.get("password") || "");
+  if (password !== String(f.get("confirm_password") || ""))
+    return message($("#resetMessage"), "Passwords do not match.");
+  if (password.length < 8)
+    return message(
+      $("#resetMessage"),
+      "Password must contain at least 8 characters.",
+    );
+  const submit = e.target.querySelector('button[type="submit"]');
+  submit.disabled = true;
   try {
-    if(!supabaseClient) throw new Error('Authentication is not ready. Refresh the reset link and try again.');
-    const {error}=await supabaseClient.auth.updateUser({password});
-    if(error) throw error;
+    if (!supabaseClient)
+      throw new Error(
+        "Authentication is not ready. Refresh the reset link and try again.",
+      );
+    const { error } = await supabaseClient.auth.updateUser({ password });
+    if (error) throw error;
     await supabaseClient.auth.signOut();
     passwordRecoveryActive = false;
-    history.replaceState({},document.title,location.pathname);
-    e.target.reset(); showAuth(false);
-    message($('#loginMessage'),'Your password has been updated. You can now log in.',true);
-  } catch(err) { message($('#resetMessage'),err.message); }
-  finally { submit.disabled=false; }
+    history.replaceState({}, document.title, location.pathname);
+    e.target.reset();
+    showAuth(false);
+    message(
+      $("#loginMessage"),
+      "Your password has been updated. You can now log in.",
+      true,
+    );
+  } catch (err) {
+    message($("#resetMessage"), err.message);
+  } finally {
+    submit.disabled = false;
+  }
 });
 
-$('#menuToggle').addEventListener('click',()=>$('#mainNav').classList.toggle('open'));
+$("#menuToggle").addEventListener("click", () =>
+  $("#mainNav").classList.toggle("open"),
+);
 
-$('#loginForm').addEventListener('submit', async e => {
+$("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const f = new FormData(e.target);
@@ -205,57 +345,67 @@ $('#loginForm').addEventListener('submit', async e => {
 
   try {
     if (!supabaseClient) {
-      throw new Error('Supabase Auth is not ready. Please refresh the page.');
+      throw new Error("Supabase Auth is not ready. Please refresh the page.");
     }
 
-    const data = await api('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const data = await api("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        identifier: f.get('identifier'),
-        password: f.get('password'),
-        role: selectedRole
-      })
+        identifier: f.get("identifier"),
+        password: f.get("password"),
+        role: selectedRole,
+      }),
     });
 
     const { error: sessionError } = await supabaseClient.auth.setSession({
       access_token: data.access_token,
-      refresh_token: data.refresh_token
+      refresh_token: data.refresh_token,
     });
 
     if (sessionError) throw sessionError;
 
-    const profile = await api('/api/auth/me');
+    const profile = await api("/api/auth/me");
 
     if (!profile.user) {
-      throw new Error('Unable to load your Findr account profile.');
+      throw new Error("Unable to load your Findr account profile.");
     }
 
     currentUser = profile.user;
 
     showApp();
-    go('home');
+    go("home");
 
     await loadReferenceData();
 
-    toast('Welcome to Findr!');
+    toast("Welcome to Findr!");
   } catch (err) {
-    message($('#loginMessage'), err.message);
+    message($("#loginMessage"), err.message);
   } finally {
     submit.disabled = false;
   }
 });
-$('#registerForm').addEventListener('submit',async e=>{
-  e.preventDefault(); const f=new FormData(e.target);
-  if(f.get('password')!==f.get('confirm_password')) return message($('#registerMessage'),'Passwords do not match.');
-  const body=Object.fromEntries(f.entries()); delete body.confirm_password;
+$("#registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  if (f.get("password") !== f.get("confirm_password"))
+    return message($("#registerMessage"), "Passwords do not match.");
+  const body = Object.fromEntries(f.entries());
+  delete body.confirm_password;
   try {
-    const data=await api('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    message($('#registerMessage'),data.message,true);
-    e.target.reset(); $('#adminCodeWrap').classList.add('hidden');
-  } catch(err){message($('#registerMessage'),err.message);}
+    const data = await api("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    message($("#registerMessage"), data.message, true);
+    e.target.reset();
+    $("#adminCodeWrap").classList.add("hidden");
+  } catch (err) {
+    message($("#registerMessage"), err.message);
+  }
 });
-$('#logoutBtn').addEventListener('click', async () => {
+$("#logoutBtn").addEventListener("click", async () => {
   try {
     if (supabaseClient) {
       await supabaseClient.auth.signOut();
@@ -265,25 +415,56 @@ $('#logoutBtn').addEventListener('click', async () => {
     passwordRecoveryActive = false;
 
     showAuth(false);
-    $('#loginForm').reset();
+    $("#loginForm").reset();
 
-    toast('You have logged out.');
+    toast("You have logged out.");
   } catch (error) {
     toast(error.message);
   }
 });
 
-async function loadReferenceData(){
-  [buildings,floors,rooms]=await Promise.all([api('/api/buildings'),api('/api/floors'),api('/api/rooms')]);
-  $('#reportBuilding').innerHTML='<option value="">Select building</option>'+buildings.map(b=>`<option value="${b.id}">${escapeHtml(b.building_name)}</option>`).join('');
-  $('#reportRoom').innerHTML='<option value="">Select a room</option>'+rooms.map(r=>`<option value="${r.id}">${escapeHtml(r.room_name)} · ${escapeHtml(r.floor_name)}</option>`).join('');
+async function loadReferenceData() {
+  [buildings, floors, rooms] = await Promise.all([
+    api("/api/buildings"),
+    api("/api/floors"),
+    api("/api/rooms"),
+  ]);
+  $("#reportBuilding").innerHTML =
+    '<option value="">Select building</option>' +
+    buildings
+      .map(
+        (b) =>
+          `<option value="${b.id}">${escapeHtml(b.building_name)}</option>`,
+      )
+      .join("");
+  $("#reportRoom").innerHTML =
+    '<option value="">Select a room</option>' +
+    rooms
+      .map(
+        (r) =>
+          `<option value="${r.id}">${escapeHtml(r.room_name)} · ${escapeHtml(r.floor_name)}</option>`,
+      )
+      .join("");
 }
-function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeHtml(value = "") {
+  return String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+}
 
-async function loadMap(){
-  if(!floors.length) await loadReferenceData();
-  const orderedFloors=[...floors].sort((a,b)=>Number(b.floor_number)-Number(a.floor_number));
-  if(!selectedFloor) selectedFloor=orderedFloors.find(f=>Number(f.floor_number)===1)?.id || orderedFloors[0]?.id;
+async function loadMap() {
+  if (!floors.length) await loadReferenceData();
+  const orderedFloors = [...floors].sort(
+    (a, b) => Number(b.floor_number) - Number(a.floor_number),
+  );
+  if (!selectedFloor)
+    selectedFloor =
+      orderedFloors.find((f) => Number(f.floor_number) === 1)?.id ||
+      orderedFloors[0]?.id;
   renderFloorSelector(orderedFloors);
   renderRooms();
 }
@@ -292,246 +473,602 @@ async function loadMap(){
 // official CICS Building Map. Keys match room_number values in the Supabase directory.
 const FLOOR_PLANS = {
   1: {
-    left: [{key:'WOMENS-TOILET',label:"Women's Toilet",kind:'facility',short:"Women's Toilet"}],
+    left: [
+      {
+        key: "WOMENS-TOILET",
+        label: "Women's Toilet",
+        kind: "facility",
+        short: "Women's Toilet",
+      },
+    ],
     main: [
-      {key:'ORGS-OFFICE',label:'CICS Orgs Office',kind:'office',short:'Orgs Office'},
-      ...['101','102','103','104','105','106'].map(n=>({key:n,label:`Room ${n}`,kind:'classroom'}))
+      {
+        key: "ORGS-OFFICE",
+        label: "CICS Orgs Office",
+        kind: "office",
+        short: "Orgs Office",
+      },
+      ...["101", "102", "103", "104", "105", "106"].map((n) => ({
+        key: n,
+        label: `Room ${n}`,
+        kind: "classroom",
+      })),
     ],
     right: [
-      {key:'UTILITY',label:'Utility Room',kind:'facility',short:'Utility Room'},
-      {key:'FACULTY-TOILET',label:'Faculty Toilet',kind:'facility',short:'Faculty Toilet'}
-    ]
+      {
+        key: "UTILITY",
+        label: "Utility Room",
+        kind: "facility",
+        short: "Utility Room",
+      },
+      {
+        key: "FACULTY-TOILET",
+        label: "Faculty Toilet",
+        kind: "facility",
+        short: "Faculty Toilet",
+      },
+    ],
   },
   2: {
     // The source map shows a faculty-toilet marker at both ends, while its directory
     // lists one Faculty Toilet destination. Both visual markers resolve to that record.
-    left: [{key:'FACULTY-TOILET',label:'Faculty Toilet',kind:'facility',short:'Faculty Toilet'}],
-    main: [
-      {key:'201',label:'Room 201',kind:'classroom'}, {key:'202',label:'Room 202',kind:'classroom'},
-      {key:'A',label:'CPE Faculty',kind:'office'}, {key:'B',label:'CICS Student Services',kind:'office'},
-      {key:'C',label:'Consultation Office',kind:'office'}, {key:'D',label:'CICS Faculty',kind:'office'},
-      {key:'E',label:"Dean's Office",kind:'office'}
+    left: [
+      {
+        key: "FACULTY-TOILET",
+        label: "Faculty Toilet",
+        kind: "facility",
+        short: "Faculty Toilet",
+      },
     ],
-    right: [{key:'FACULTY-TOILET',label:'Faculty Toilet',kind:'facility',short:'Faculty Toilet',visualOnly:true}]
+    main: [
+      { key: "201", label: "Room 201", kind: "classroom" },
+      { key: "202", label: "Room 202", kind: "classroom" },
+      { key: "A", label: "CPE Faculty", kind: "office" },
+      { key: "B", label: "CICS Student Services", kind: "office" },
+      { key: "C", label: "Consultation Office", kind: "office" },
+      { key: "D", label: "CICS Faculty", kind: "office" },
+      { key: "E", label: "Dean's Office", kind: "office" },
+    ],
+    right: [
+      {
+        key: "FACULTY-TOILET",
+        label: "Faculty Toilet",
+        kind: "facility",
+        short: "Faculty Toilet",
+        visualOnly: true,
+      },
+    ],
   },
   3: {
-    left: [{key:'WOMENS-TOILET',label:"Women's Toilet",kind:'facility',short:"Women's Toilet"}],
-    main: ['1','2','3','4','5','6'].map(n=>({key:`LAB${n}`,label:`Lab ${n}`,kind:'lab'})),
-    right: [{key:'MENS-TOILET',label:"Men's Toilet",kind:'facility',short:"Men's Toilet"}]
+    left: [],
+    main: ["1", "2", "3", "4", "5", "6"].map((n) => ({
+      key: `LAB${n}`,
+      label: `Lab ${n}`,
+      kind: "lab",
+    })),
+    right: [],
   },
   4: {
-    left: [],
+    left: [
+      {
+        key: "WOMENS-TOILET",
+        label: "Women's Toilet",
+        kind: "facility",
+        short: "Women's Toilet",
+      },
+    ],
     // Room 402 is retained from the written room directory. The source illustration
     // has an unclear "EDL" label in this position, so it is not treated as a separate room.
     main: [
-      {key:'401',label:'Room 401',kind:'classroom'},
-      {key:'PHYSICS-LAB',label:'Physics Lab',kind:'lab'},
-      {key:'SMART-CLASSROOM',label:'Smart Classroom',kind:'classroom'},
-      {key:'402',label:'Room 402',kind:'classroom'},
-      {key:'TECH-LAB',label:'Tech Lab',kind:'lab'},
-      {key:'ITL',label:'ITL',kind:'lab'}
+      { key: "401", label: "Room 401", kind: "classroom" },
+      { key: "PHYSICS-LAB", label: "Physics Lab", kind: "lab" },
+      { key: "SMART-CLASSROOM", label: "Smart Classroom", kind: "classroom" },
+      { key: "402", label: "Room 402", kind: "classroom" },
+      { key: "TECH-LAB", label: "Tech Lab", kind: "lab" },
+      { key: "ITL", label: "ITL", kind: "lab" },
     ],
-    right: []
+    right: [
+      {
+        key: "MENS-TOILET",
+        label: "Men's Toilet",
+        kind: "facility",
+        short: "Men's Toilet",
+      },
+    ],
   },
   5: {
     left: [],
-    main: ['501','502','503','504','505','506'].map(n=>({key:n,label:`Room ${n}`,kind:'classroom'})),
-    right: []
-  }
+    main: ["501", "502", "503", "504", "505", "506"].map((n) => ({
+      key: n,
+      label: `Room ${n}`,
+      kind: "classroom",
+    })),
+    right: [],
+  },
 };
 
-function normaliseRoomValue(value=''){
-  return String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
+function normaliseRoomValue(value = "") {
+  return String(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 }
-function roomForPlanSlot(slot, floorRooms){
-  const key=normaliseRoomValue(slot.key);
-  const label=normaliseRoomValue(slot.label);
-  const aliases={
-    cicsorgsoffice:['orgsoffice','cicsorgsoffice'], utilityroom:['utility','utilityroom'],
-    womenstoilet:['womenstoilet','womensrestroom'], facultytoilet:['facultytoilet'],
-    menstoilet:['menstoilet','mensrestroom'], physicslab:['physicslab'],
-    smartclassroom:['smartclassroom'], techlab:['techlab','technologylaboratory']
+function roomForPlanSlot(slot, floorRooms) {
+  const key = normaliseRoomValue(slot.key);
+  const label = normaliseRoomValue(slot.label);
+  const aliases = {
+    cicsorgsoffice: ["orgsoffice", "cicsorgsoffice"],
+    utilityroom: ["utility", "utilityroom"],
+    womenstoilet: ["womenstoilet", "womensrestroom"],
+    facultytoilet: ["facultytoilet"],
+    menstoilet: ["menstoilet", "mensrestroom"],
+    physicslab: ["physicslab"],
+    smartclassroom: ["smartclassroom"],
+    techlab: ["techlab", "technologylaboratory"],
   };
-  const candidates=[key,label,...(aliases[normaliseRoomValue(slot.label)]||[])];
-  return floorRooms.find(r=>candidates.includes(normaliseRoomValue(r.room_number)) || candidates.includes(normaliseRoomValue(r.room_name)));
+  const candidates = [
+    key,
+    label,
+    ...(aliases[normaliseRoomValue(slot.label)] || []),
+  ];
+  return floorRooms.find(
+    (r) =>
+      candidates.includes(normaliseRoomValue(r.room_number)) ||
+      candidates.includes(normaliseRoomValue(r.room_name)),
+  );
 }
-function ordinalFloor(n){return ({1:'1ST',2:'2ND',3:'3RD',4:'4TH',5:'5TH'})[Number(n)]||`${n}TH`;}
-function renderFloorSelector(orderedFloors){
-  $('#floorList').innerHTML=orderedFloors.map(f=>{
-    const plan=FLOOR_PLANS[Number(f.floor_number)];
-    const count=plan ? [...plan.left,...plan.main,...plan.right].filter((slot,index,array)=>!slot.visualOnly && array.findIndex(x=>x.key===slot.key)===index).length : rooms.filter(r=>Number(r.floor_id)===Number(f.id)).length;
-    return `<button type="button" class="floor-button ${Number(selectedFloor)===Number(f.id)?'active':''}" data-floor="${f.id}"><span class="floor-number-small">${f.floor_number}</span><span class="floor-button-copy"><b>${ordinalFloor(f.floor_number)} Floor</b><small>${count} destinations</small></span><span class="floor-chevron">›</span></button>`;
-  }).join('');
-  $$('.floor-button').forEach(b=>b.addEventListener('click',()=>{
-    selectedFloor=Number(b.dataset.floor); selectedRoom=null;
-    renderFloorSelector(orderedFloors); renderRooms();
-  }));
+function ordinalFloor(n) {
+  return (
+    { 1: "1ST", 2: "2ND", 3: "3RD", 4: "4TH", 5: "5TH" }[Number(n)] || `${n}TH`
+  );
 }
-function roomCategory(slot, room){
-  return slot.kind || (/toilet|utility|facility/i.test(`${slot.label} ${room?.room_type||''}`)?'facility':/office|faculty|service|consultation/i.test(`${slot.label} ${room?.room_type||''}`)?'office':/lab/i.test(`${slot.label} ${room?.room_type||''}`)?'lab':'classroom');
+function renderFloorSelector(orderedFloors) {
+  $("#floorList").innerHTML = orderedFloors
+    .map((f) => {
+      const plan = FLOOR_PLANS[Number(f.floor_number)];
+      const count = plan
+        ? [...plan.left, ...plan.main, ...plan.right].filter(
+            (slot, index, array) =>
+              !slot.visualOnly &&
+              array.findIndex((x) => x.key === slot.key) === index,
+          ).length
+        : rooms.filter((r) => Number(r.floor_id) === Number(f.id)).length;
+      return `<button type="button" class="floor-button ${Number(selectedFloor) === Number(f.id) ? "active" : ""}" data-floor="${f.id}"><span class="floor-number-small">${f.floor_number}</span><span class="floor-button-copy"><b>${ordinalFloor(f.floor_number)} Floor</b><small>${count} destinations</small></span><span class="floor-chevron">›</span></button>`;
+    })
+    .join("");
+  $$(".floor-button").forEach((b) =>
+    b.addEventListener("click", () => {
+      selectedFloor = Number(b.dataset.floor);
+      selectedRoom = null;
+      renderFloorSelector(orderedFloors);
+      renderRooms();
+    }),
+  );
 }
-function renderRooms(){
-  const floor=floors.find(f=>Number(f.id)===Number(selectedFloor));
-  if(!floor){$('#roomGrid').innerHTML='<div class="empty-floor">No floor information is available.</div>';return;}
-  const floorRooms=rooms.filter(r=>Number(r.floor_id)===Number(floor.id));
-  const query=$('#mapSearch').value.trim().toLowerCase();
-  const plan=FLOOR_PLANS[Number(floor.floor_number)]||{left:[],main:floorRooms.map(r=>({key:String(r.room_number),label:r.room_name,kind:r.room_type?.toLowerCase()==='office'?'office':r.room_type?.toLowerCase()==='laboratory'?'lab':'classroom'})),right:[]};
-  const allSlots=[...plan.left,...plan.main,...plan.right];
-  const matches=(slot)=>{const room=roomForPlanSlot(slot,floorRooms);return !query||`${slot.label} ${slot.key} ${room?.room_type||''} ${room?.description||''}`.toLowerCase().includes(query);};
-  const visibleSlots=allSlots.filter(matches);
-  $('#floorHeading').textContent=floor.floor_name||`${ordinalFloor(floor.floor_number)} Floor`;
-  $('#floorEyebrow').textContent=`${ordinalFloor(floor.floor_number)} FLOOR PLAN`;
-  if(query && !visibleSlots.length){
-    const otherRoom=rooms.find(r=>`${r.room_name} ${r.room_number} ${r.room_type}`.toLowerCase().includes(query));
-    if(otherRoom && Number(otherRoom.floor_id)!==Number(floor.id)){
-      selectedFloor=Number(otherRoom.floor_id);
-      renderFloorSelector([...floors].sort((a,b)=>Number(b.floor_number)-Number(a.floor_number)));
-      renderRooms();return;
+function roomCategory(slot, room) {
+  return (
+    slot.kind ||
+    (/toilet|utility|facility/i.test(`${slot.label} ${room?.room_type || ""}`)
+      ? "facility"
+      : /office|faculty|service|consultation/i.test(
+            `${slot.label} ${room?.room_type || ""}`,
+          )
+        ? "office"
+        : /lab/i.test(`${slot.label} ${room?.room_type || ""}`)
+          ? "lab"
+          : "classroom")
+  );
+}
+function renderRooms() {
+  const floor = floors.find((f) => Number(f.id) === Number(selectedFloor));
+  if (!floor) {
+    $("#roomGrid").innerHTML =
+      '<div class="empty-floor">No floor information is available.</div>';
+    return;
+  }
+  const floorRooms = rooms.filter(
+    (r) => Number(r.floor_id) === Number(floor.id),
+  );
+  const query = $("#mapSearch").value.trim().toLowerCase();
+  const plan = FLOOR_PLANS[Number(floor.floor_number)] || {
+    left: [],
+    main: floorRooms.map((r) => ({
+      key: String(r.room_number),
+      label: r.room_name,
+      kind:
+        r.room_type?.toLowerCase() === "office"
+          ? "office"
+          : r.room_type?.toLowerCase() === "laboratory"
+            ? "lab"
+            : "classroom",
+    })),
+    right: [],
+  };
+  const allSlots = [...plan.left, ...plan.main, ...plan.right];
+  const matches = (slot) => {
+    const room = roomForPlanSlot(slot, floorRooms);
+    return (
+      !query ||
+      `${slot.label} ${slot.key} ${room?.room_type || ""} ${room?.description || ""}`
+        .toLowerCase()
+        .includes(query)
+    );
+  };
+  const visibleSlots = allSlots.filter(matches);
+  $("#floorHeading").textContent =
+    floor.floor_name || `${ordinalFloor(floor.floor_number)} Floor`;
+  $("#floorEyebrow").textContent =
+    `${ordinalFloor(floor.floor_number)} FLOOR PLAN`;
+  if (query && !visibleSlots.length) {
+    const otherRoom = rooms.find((r) =>
+      `${r.room_name} ${r.room_number} ${r.room_type}`
+        .toLowerCase()
+        .includes(query),
+    );
+    if (otherRoom && Number(otherRoom.floor_id) !== Number(floor.id)) {
+      selectedFloor = Number(otherRoom.floor_id);
+      renderFloorSelector(
+        [...floors].sort(
+          (a, b) => Number(b.floor_number) - Number(a.floor_number),
+        ),
+      );
+      renderRooms();
+      return;
     }
   }
-  const renderSlotButton=(slot,side=false)=>{
-    const room=roomForPlanSlot(slot,floorRooms);
-    const kind=roomCategory(slot,room);
-    const selected=room && selectedRoom?.id===room.id;
-    const label=slot.short||slot.label;
-    const symbol=kind==='office'?'▦':kind==='lab'?'♧':kind==='facility'?'◉':'▤';
-    const classes=`${side?'plan-side-marker':'plan-room'} ${kind} ${selected?'selected':''} ${room?'':'not-registered'}`;
-    return `<button type="button" class="${classes}" ${room?`data-room="${room.id}"`:'disabled'} title="${escapeHtml(slot.label)}${room?'':' (not registered yet)'}"><span class="plan-room-icon">${symbol}</span><b>${escapeHtml(label)}</b>${side?'':`<small>${escapeHtml(room?.room_number||slot.key)}</small>`}</button>`;
+  const renderSlotButton = (slot, side = false) => {
+    const room = roomForPlanSlot(slot, floorRooms);
+    const kind = roomCategory(slot, room);
+    const selected = room && selectedRoom?.id === room.id;
+    const label = slot.short || slot.label;
+    const symbol =
+      kind === "office"
+        ? "▦"
+        : kind === "lab"
+          ? "♧"
+          : kind === "facility"
+            ? "◉"
+            : "▤";
+    const classes = `${side ? "plan-side-marker" : "plan-room"} ${kind} ${selected ? "selected" : ""} ${room ? "" : "not-registered"}`;
+    return `<button type="button" class="${classes}" ${room ? `data-room="${room.id}"` : "disabled"} title="${escapeHtml(slot.label)}${room ? "" : " (not registered yet)"}"><span class="plan-room-icon">${symbol}</span><b>${escapeHtml(label)}</b>${side ? "" : `<small>${escapeHtml(room?.room_number || slot.key)}</small>`}</button>`;
   };
-  const sideMarkup=(sideSlots,position)=>{
-    const slots=sideSlots.filter(matches);
-    const markers=slots.map(slot=>renderSlotButton(slot,true)).join('');
-    const stairMarkup=`<div class="plan-side-stairs" aria-label="Stairwell"><span>STAIRS</span><i></i><i></i><i></i><i></i></div>`;
+  const sideMarkup = (sideSlots, position) => {
+    const slots = sideSlots.filter(matches);
+    const markers = slots.map((slot) => renderSlotButton(slot, true)).join("");
+    const stairMarkup = `<div class="plan-side-stairs" aria-label="Stairwell"><span>STAIRS</span><i></i><i></i><i></i><i></i></div>`;
     return `<aside class="plan-side-zone ${position}">${markers}${stairMarkup}</aside>`;
   };
-  const mainSlots=plan.main.filter(matches);
-  const mainHtml=mainSlots.map(slot=>renderSlotButton(slot,false)).join('');
-  const emptyMessage=query?'No matching destinations on this floor.':'No rooms registered on this floor.';
-  $('#roomGrid').innerHTML=`
+  const mainSlots = plan.main.filter(matches);
+  const mainHtml = mainSlots
+    .map((slot) => renderSlotButton(slot, false))
+    .join("");
+  const emptyMessage = query
+    ? "No matching destinations on this floor."
+    : "No rooms registered on this floor.";
+  $("#roomGrid").innerHTML = `
     <div class="plan-compass">N</div>
     <div class="floor-diagram">
       <div class="plan-architecture">
-        ${sideMarkup(plan.left,'left')}
+        ${sideMarkup(plan.left, "left")}
         <div class="plan-core">
-          <div class="plan-rooms-row">${mainHtml||`<div class="empty-floor">${emptyMessage}</div>`}</div>
+          <div class="plan-rooms-row">${mainHtml || `<div class="empty-floor">${emptyMessage}</div>`}</div>
           <div class="plan-hallway"><span>MAIN HALLWAY</span></div>
           <div class="plan-direction">➜ &nbsp; FROM STAIRS</div>
         </div>
-        ${sideMarkup(plan.right,'right')}
+        ${sideMarkup(plan.right, "right")}
       </div>
     </div>
     <div class="plan-map-caption">Select a room, office, laboratory, or facility to view its location and navigation guide.</div>`;
-  $$('#roomGrid [data-room]').forEach(button=>button.addEventListener('click',()=>{
-    selectedRoom=rooms.find(r=>Number(r.id)===Number(button.dataset.room));
-    renderRooms();renderRoomDetails();
-    requestAnimationFrame(()=>$('#roomGrid [data-room].selected')?.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}));
-  }));
+  $$("#roomGrid [data-room]").forEach((button) =>
+    button.addEventListener("click", () => {
+      selectedRoom = rooms.find(
+        (r) => Number(r.id) === Number(button.dataset.room),
+      );
+      renderRooms();
+      renderRoomDetails();
+      requestAnimationFrame(() =>
+        $("#roomGrid [data-room].selected")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center",
+        }),
+      );
+    }),
+  );
   renderRoomDetails();
 }
 
-function renderRoomDetails(){
-  const r=selectedRoom;
-  if(r){
-    const floor=floors.find(f=>Number(f.id)===Number(r.floor_id));
-    const roomType=(r.room_type||'Destination').toUpperCase();
-    $('#roomDetails').innerHTML=`<div class="location-banner"><span class="destination-pin">⌖</span><b>DESTINATION SELECTED</b></div><div class="room-details-content"><div class="selected-destination"><small class="detail-type">${escapeHtml(roomType)}</small><h3>${escapeHtml(r.room_name)}</h3><p class="muted">⌁ &nbsp; ${escapeHtml(floor?.floor_name||r.floor_name||'CICS Building')}, CICS Building</p></div><div class="navigation-guide"><b>⌖ &nbsp; Navigation guide</b><p>Go to the ${escapeHtml(ordinalFloor(floor?.floor_number||''))} floor. Use the floor plan to identify the highlighted destination, then follow the building's hallway from the stairs. Confirm the exact route with on-site signs or staff.</p></div><button class="btn outline report-room-action" id="reportRoomBtn">⚠ &nbsp; Report a problem here</button></div>`;
-  }else{
-    $('#roomDetails').innerHTML=`<div class="location-banner"><span class="destination-pin">⌖</span><b>SELECT A DESTINATION</b></div><div class="room-details-content"><div><small class="detail-type">CICS BUILDING</small><h3>Choose a room or facility</h3><p class="muted">Select any room on the floor plan to view its location and navigation guide.</p></div><div class="navigation-guide"><b>⌖ &nbsp; Navigation guide</b><p>Your selected destination and directions will appear here.</p></div></div>`;
+function renderRoomDetails() {
+  const r = selectedRoom;
+  if (r) {
+    const floor = floors.find((f) => Number(f.id) === Number(r.floor_id));
+    const roomType = (r.room_type || "Destination").toUpperCase();
+    $("#roomDetails").innerHTML =
+      `<div class="location-banner"><span class="destination-pin">⌖</span><b>DESTINATION SELECTED</b></div><div class="room-details-content"><div class="selected-destination"><small class="detail-type">${escapeHtml(roomType)}</small><h3>${escapeHtml(r.room_name)}</h3><p class="muted">⌁ &nbsp; ${escapeHtml(floor?.floor_name || r.floor_name || "CICS Building")}, CICS Building</p></div><div class="navigation-guide"><b>⌖ &nbsp; Navigation guide</b><p>Go to the ${escapeHtml(ordinalFloor(floor?.floor_number || ""))} floor. Use the floor plan to identify the highlighted destination, then follow the building's hallway from the stairs. Confirm the exact route with on-site signs or staff.</p></div><button class="btn outline report-room-action" id="reportRoomBtn">⚠ &nbsp; Report a problem here</button></div>`;
+  } else {
+    $("#roomDetails").innerHTML =
+      `<div class="location-banner"><span class="destination-pin">⌖</span><b>SELECT A DESTINATION</b></div><div class="room-details-content"><div><small class="detail-type">CICS BUILDING</small><h3>Choose a room or facility</h3><p class="muted">Select any room on the floor plan to view its location and navigation guide.</p></div><div class="navigation-guide"><b>⌖ &nbsp; Navigation guide</b><p>Your selected destination and directions will appear here.</p></div></div>`;
   }
-  $('#reportRoomBtn')?.addEventListener('click',()=>{go('report');$('#reportRoom').value=String(r.id);});
+  $("#reportRoomBtn")?.addEventListener("click", () => {
+    go("report");
+    $("#reportRoom").value = String(r.id);
+  });
 }
-$('#mapSearch').addEventListener('input',()=>{
-  const q=$('#mapSearch').value.trim().toLowerCase();
-  if(q){const match=rooms.find(r=>`${r.room_name} ${r.room_number} ${r.room_type}`.toLowerCase().includes(q));if(match){selectedFloor=Number(match.floor_id);selectedRoom=null;}}
-  renderFloorSelector([...floors].sort((a,b)=>Number(b.floor_number)-Number(a.floor_number)));renderRooms();
+$("#mapSearch").addEventListener("input", () => {
+  const q = $("#mapSearch").value.trim().toLowerCase();
+  if (q) {
+    const match = rooms.find((r) =>
+      `${r.room_name} ${r.room_number} ${r.room_type}`
+        .toLowerCase()
+        .includes(q),
+    );
+    if (match) {
+      selectedFloor = Number(match.floor_id);
+      selectedRoom = null;
+    }
+  }
+  renderFloorSelector(
+    [...floors].sort((a, b) => Number(b.floor_number) - Number(a.floor_number)),
+  );
+  renderRooms();
 });
-$('#clearSearch').addEventListener('click',()=>{$('#mapSearch').value='';renderFloorSelector([...floors].sort((a,b)=>Number(b.floor_number)-Number(a.floor_number)));renderRooms();});
-$('#homeSearchBtn').addEventListener('click',()=>{go('map');$('#mapSearch').value=$('#homeSearch').value;renderRooms();});
-$('#homeSearch').addEventListener('keydown',e=>{if(e.key==='Enter')$('#homeSearchBtn').click();});
-$$('.quick-card').forEach(b=>b.addEventListener('click',()=>{
-  if(b.dataset.page){go(b.dataset.page);return;}
-  directoryMode=b.dataset.quickMode||'all';directoryCategory='All';$('#directorySearch').value='';
-  $$('.directory-filter').forEach(x=>x.classList.toggle('active',x.dataset.category==='All'));
-  go('directory');
-}));
+$("#clearSearch").addEventListener("click", () => {
+  $("#mapSearch").value = "";
+  renderFloorSelector(
+    [...floors].sort((a, b) => Number(b.floor_number) - Number(a.floor_number)),
+  );
+  renderRooms();
+});
+$("#homeSearchBtn").addEventListener("click", () => {
+  go("map");
+  $("#mapSearch").value = $("#homeSearch").value;
+  renderRooms();
+});
+$("#homeSearch").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") $("#homeSearchBtn").click();
+});
+$$(".quick-card").forEach((b) =>
+  b.addEventListener("click", () => {
+    if (b.dataset.page) {
+      go(b.dataset.page);
+      return;
+    }
+    directoryMode = b.dataset.quickMode || "all";
+    directoryCategory = "All";
+    $("#directorySearch").value = "";
+    $$(".directory-filter").forEach((x) =>
+      x.classList.toggle("active", x.dataset.category === "All"),
+    );
+    go("directory");
+  }),
+);
 
-function destinationCategory(room){
-  const type=String(room.room_type||'').toLowerCase();
-  if(type.includes('laboratory')||type==='lab')return 'Laboratories';
-  if(type.includes('office')||type.includes('service'))return 'Offices';
-  if(type.includes('restroom')||type.includes('toilet')||type.includes('facility'))return 'Facilities';
-  return 'Classrooms';
+function destinationCategory(room) {
+  const type = String(room.room_type || "").toLowerCase();
+  if (type.includes("laboratory") || type === "lab") return "Laboratories";
+  if (type.includes("office") || type.includes("service")) return "Offices";
+  if (
+    type.includes("restroom") ||
+    type.includes("toilet") ||
+    type.includes("facility")
+  )
+    return "Facilities";
+  return "Classrooms";
 }
-function destinationIcon(category){return category==='Laboratories'?'♧':category==='Offices'?'▤':category==='Facilities'?'♙':'▣';}
-function getDirectoryRooms(){
-  let list=[...rooms];
+function destinationIcon(category) {
+  return category === "Laboratories"
+    ? "♧"
+    : category === "Offices"
+      ? "▤"
+      : category === "Facilities"
+        ? "♙"
+        : "▣";
+}
+function getDirectoryRooms() {
+  let list = [...rooms];
   // Hide these records from the directory only; the database and interactive floor map remain untouched.
-  list = list.filter(r => !(Number(r.floor_number) === 3 && /faculty office/i.test(r.room_name || '')) && !(Number(r.floor_number) === 4 && /^(men'?s|women'?s) toilet$/i.test(String(r.room_name || '').trim())));
-  if(directoryMode==='laboratories') list=list.filter(r=>destinationCategory(r)==='Laboratories');
-  if(directoryMode==='offices') list=list.filter(r=>destinationCategory(r)==='Offices' && ([1,2].includes(Number(r.floor_number))) && (Number(r.floor_number)!==1 || /orgs/i.test(r.room_name||'')));
-  if(directoryCategory!=='All') list=list.filter(r=>destinationCategory(r)===directoryCategory);
-  const q=$('#directorySearch').value.trim().toLowerCase();
-  if(q)list=list.filter(r=>`${r.room_name} ${r.room_number} ${r.room_type} ${r.floor_name}`.toLowerCase().includes(q));
-  return list.sort((a,b)=>Number(a.floor_number)-Number(b.floor_number)||String(a.room_number).localeCompare(String(b.room_number),undefined,{numeric:true}));
+  list = list.filter(
+    (r) =>
+      !(
+        Number(r.floor_number) === 3 &&
+        /faculty office/i.test(r.room_name || "")
+      ) &&
+      !(
+        Number(r.floor_number) === 4 &&
+        /^(men'?s|women'?s) toilet$/i.test(String(r.room_name || "").trim())
+      ),
+  );
+  if (directoryMode === "laboratories")
+    list = list.filter((r) => destinationCategory(r) === "Laboratories");
+  if (directoryMode === "offices")
+    list = list.filter(
+      (r) =>
+        destinationCategory(r) === "Offices" &&
+        [1, 2].includes(Number(r.floor_number)) &&
+        (Number(r.floor_number) !== 1 || /orgs/i.test(r.room_name || "")),
+    );
+  if (directoryCategory !== "All")
+    list = list.filter((r) => destinationCategory(r) === directoryCategory);
+  const q = $("#directorySearch").value.trim().toLowerCase();
+  if (q)
+    list = list.filter((r) =>
+      `${r.room_name} ${r.room_number} ${r.room_type} ${r.floor_name}`
+        .toLowerCase()
+        .includes(q),
+    );
+  return list.sort(
+    (a, b) =>
+      Number(a.floor_number) - Number(b.floor_number) ||
+      String(a.room_number).localeCompare(String(b.room_number), undefined, {
+        numeric: true,
+      }),
+  );
 }
-function renderDirectoryPage(){
-  if(!rooms.length)return;
-  const heading=directoryMode==='laboratories'?'Where are the laboratories?':directoryMode==='offices'?'Where are the offices?':'Where do you need to go?';
-  const subtitle=directoryMode==='laboratories'?'Browse registered laboratory destinations across the CICS Building.':directoryMode==='offices'?'Browse offices and student services by floor.':'Browse destinations grouped by floor. Offices and facilities appear at the end of each floor row.';
-  $('#directoryHeading').textContent=heading; $('#directorySubtitle').textContent=subtitle;
-  const list=getDirectoryRooms();
-  $('#directoryResultsLabel').textContent=directoryCategory==='All'?(directoryMode==='laboratories'?'Laboratories':directoryMode==='offices'?'Offices':'All destinations'):directoryCategory;
-  $('#directoryCount').textContent=`${list.length} result${list.length===1?'':'s'}`;
-  const floorNumbers=[...new Set(list.map(r=>Number(r.floor_number)).filter(Number.isFinite))].sort((a,b)=>a-b);
-  const floorMarkup=floorNumbers.map(number=>{
-    const floorRooms=list.filter(r=>Number(r.floor_number)===number).sort((a,b)=>{
-      const rank=r=>['Classrooms','Laboratories'].includes(destinationCategory(r))?0:destinationCategory(r)==='Offices'?1:2;
-      return rank(a)-rank(b)||String(a.room_number).localeCompare(String(b.room_number),undefined,{numeric:true});
-    });
-    const floorName=floorRooms[0]?.floor_name||`${ordinalFloor(number)} Floor`;
-    return `<section class="directory-floor-row"><div class="directory-floor-heading"><span class="directory-floor-number">${number}</span><div><b>${escapeHtml(floorName)}</b><small>${floorRooms.length} destination${floorRooms.length===1?'':'s'}</small></div></div><div class="directory-tile-grid">${floorRooms.map(r=>{
-      const category=destinationCategory(r); const kind=category.toLowerCase();
-      return `<button type="button" class="directory-tile ${kind}" data-directory-room="${r.id}" aria-label="View ${escapeHtml(r.room_name)} on map"><span class="directory-tile-icon">${destinationIcon(category)}</span><b>${escapeHtml(r.room_name)}</b><small>${escapeHtml(r.room_number||category)}</small><span class="directory-tile-floor">${category}</span></button>`;
-    }).join('')}</div></section>`;
-  }).join('');
-  $('#directoryResults').innerHTML=list.length?floorMarkup:'<div class="directory-empty"><b>No matching destinations found.</b><p>Try another search or choose a different category.</p></div>';
-  $$('[data-directory-room]').forEach(button=>button.addEventListener('click',()=>{
-    const room=rooms.find(r=>String(r.id)===button.dataset.directoryRoom); if(!room)return;
-    selectedFloor=room.floor_id; selectedRoom=room; $('#mapSearch').value=''; go('map');
-    renderFloorSelector([...floors].sort((a,b)=>Number(b.floor_number)-Number(a.floor_number))); renderRooms(); renderRoomDetails();
-    requestAnimationFrame(()=>$('#roomGrid [data-room].selected')?.scrollIntoView({behavior:'smooth',block:'center',inline:'center'}));
-  }));
+function renderDirectoryPage() {
+  if (!rooms.length) return;
+  const heading =
+    directoryMode === "laboratories"
+      ? "Where are the laboratories?"
+      : directoryMode === "offices"
+        ? "Where are the offices?"
+        : "Where do you need to go?";
+  const subtitle =
+    directoryMode === "laboratories"
+      ? "Browse registered laboratory destinations across the CICS Building."
+      : directoryMode === "offices"
+        ? "Browse offices and student services by floor."
+        : "Browse destinations grouped by floor. Offices and facilities appear at the end of each floor row.";
+  $("#directoryHeading").textContent = heading;
+  $("#directorySubtitle").textContent = subtitle;
+  const list = getDirectoryRooms();
+  $("#directoryResultsLabel").textContent =
+    directoryCategory === "All"
+      ? directoryMode === "laboratories"
+        ? "Laboratories"
+        : directoryMode === "offices"
+          ? "Offices"
+          : "All destinations"
+      : directoryCategory;
+  $("#directoryCount").textContent =
+    `${list.length} result${list.length === 1 ? "" : "s"}`;
+  const floorNumbers = [
+    ...new Set(list.map((r) => Number(r.floor_number)).filter(Number.isFinite)),
+  ].sort((a, b) => a - b);
+  const floorMarkup = floorNumbers
+    .map((number) => {
+      const floorRooms = list
+        .filter((r) => Number(r.floor_number) === number)
+        .sort((a, b) => {
+          const rank = (r) =>
+            ["Classrooms", "Laboratories"].includes(destinationCategory(r))
+              ? 0
+              : destinationCategory(r) === "Offices"
+                ? 1
+                : 2;
+          return (
+            rank(a) - rank(b) ||
+            String(a.room_number).localeCompare(
+              String(b.room_number),
+              undefined,
+              { numeric: true },
+            )
+          );
+        });
+      const floorName =
+        floorRooms[0]?.floor_name || `${ordinalFloor(number)} Floor`;
+      return `<section class="directory-floor-row"><div class="directory-floor-heading"><span class="directory-floor-number">${number}</span><div><b>${escapeHtml(floorName)}</b><small>${floorRooms.length} destination${floorRooms.length === 1 ? "" : "s"}</small></div></div><div class="directory-tile-grid">${floorRooms
+        .map((r) => {
+          const category = destinationCategory(r);
+          const kind = category.toLowerCase();
+          return `<button type="button" class="directory-tile ${kind}" data-directory-room="${r.id}" aria-label="View ${escapeHtml(r.room_name)} on map"><span class="directory-tile-icon">${destinationIcon(category)}</span><b>${escapeHtml(r.room_name)}</b><small>${escapeHtml(r.room_number || category)}</small><span class="directory-tile-floor">${category}</span></button>`;
+        })
+        .join("")}</div></section>`;
+    })
+    .join("");
+  $("#directoryResults").innerHTML = list.length
+    ? floorMarkup
+    : '<div class="directory-empty"><b>No matching destinations found.</b><p>Try another search or choose a different category.</p></div>';
+  $$("[data-directory-room]").forEach((button) =>
+    button.addEventListener("click", () => {
+      const room = rooms.find(
+        (r) => String(r.id) === button.dataset.directoryRoom,
+      );
+      if (!room) return;
+      selectedFloor = room.floor_id;
+      selectedRoom = room;
+      $("#mapSearch").value = "";
+      go("map");
+      renderFloorSelector(
+        [...floors].sort(
+          (a, b) => Number(b.floor_number) - Number(a.floor_number),
+        ),
+      );
+      renderRooms();
+      renderRoomDetails();
+      requestAnimationFrame(() =>
+        $("#roomGrid [data-room].selected")?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+          inline: "center",
+        }),
+      );
+    }),
+  );
 }
-$('#directorySearch').addEventListener('input',renderDirectoryPage);
-$$('.directory-filter').forEach(button=>button.addEventListener('click',()=>{directoryCategory=button.dataset.category;$$('.directory-filter').forEach(x=>x.classList.toggle('active',x===button));renderDirectoryPage();}));
+$("#directorySearch").addEventListener("input", renderDirectoryPage);
+$$(".directory-filter").forEach((button) =>
+  button.addEventListener("click", () => {
+    directoryCategory = button.dataset.category;
+    $$(".directory-filter").forEach((x) =>
+      x.classList.toggle("active", x === button),
+    );
+    renderDirectoryPage();
+  }),
+);
 
-$('#reportForm').addEventListener('submit',async e=>{
-  e.preventDefault();const form=new FormData(e.target);
-  try{
-    const data=await api('/api/reports',{method:'POST',body:form});
-    message($('#reportMessage'),data.message,true);e.target.reset();await loadReports();toast('Report submitted successfully.');
-  }catch(err){message($('#reportMessage'),err.message);}
+$("#reportForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = new FormData(e.target);
+  try {
+    const data = await api("/api/reports", { method: "POST", body: form });
+    message($("#reportMessage"), data.message, true);
+    e.target.reset();
+    await loadReports();
+    toast("Report submitted successfully.");
+  } catch (err) {
+    message($("#reportMessage"), err.message);
+  }
 });
-async function loadReports(){
-  try{
-    const reports=await api('/api/reports');
-    $('#reportHistory').innerHTML=reports.length?reports.map(r=>`<div class="report-row"><div><b>${escapeHtml(r.title)}</b><div class="muted">${escapeHtml(r.category)} · ${new Date(r.created_at).toLocaleDateString()}</div>${r.image_url?`<a href="${r.image_url}" target="_blank" rel="noopener">View attachment</a>`:''}</div><span class="status-pill">${escapeHtml(r.status)}</span>${currentUser.role==='admin'?`<select data-status-id="${r.id}"><option ${r.status==='Submitted'?'selected':''}>Submitted</option><option ${r.status==='Under Review'?'selected':''}>Under Review</option><option ${r.status==='In Progress'?'selected':''}>In Progress</option><option ${r.status==='Resolved'?'selected':''}>Resolved</option><option ${r.status==='Rejected'?'selected':''}>Rejected</option></select>`:''}</div>`).join(''):'<p class="muted">No reports submitted yet.</p>';
-    $$('[data-status-id]').forEach(s=>s.addEventListener('change',async()=>{try{await api(`/api/reports/${s.dataset.statusId}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:s.value})});toast('Report status updated.');loadReports();if(currentUser?.role==='admin')loadAdminReports();}catch(err){toast(err.message);}}));
-  }catch(err){$('#reportHistory').textContent=err.message;}
+async function loadReports() {
+  try {
+    const reports = await api("/api/reports");
+    $("#reportHistory").innerHTML = reports.length
+      ? reports
+          .map(
+            (r) =>
+              `<div class="report-row"><div><b>${escapeHtml(r.title)}</b><div class="muted">${escapeHtml(r.category)} · ${new Date(r.created_at).toLocaleDateString()}</div>${r.image_url ? `<a href="${r.image_url}" target="_blank" rel="noopener">View attachment</a>` : ""}</div><span class="status-pill">${escapeHtml(r.status)}</span>${currentUser.role === "admin" ? `<select data-status-id="${r.id}"><option ${r.status === "Submitted" ? "selected" : ""}>Submitted</option><option ${r.status === "Under Review" ? "selected" : ""}>Under Review</option><option ${r.status === "In Progress" ? "selected" : ""}>In Progress</option><option ${r.status === "Resolved" ? "selected" : ""}>Resolved</option><option ${r.status === "Rejected" ? "selected" : ""}>Rejected</option></select>` : ""}</div>`,
+          )
+          .join("")
+      : '<p class="muted">No reports submitted yet.</p>';
+    $$("[data-status-id]").forEach((s) =>
+      s.addEventListener("change", async () => {
+        try {
+          await api(`/api/reports/${s.dataset.statusId}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: s.value }),
+          });
+          toast("Report status updated.");
+          loadReports();
+          if (currentUser?.role === "admin") loadAdminReports();
+        } catch (err) {
+          toast(err.message);
+        }
+      }),
+    );
+  } catch (err) {
+    $("#reportHistory").textContent = err.message;
+  }
 }
 
 function dateKey(date) {
-  const y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, '0'), d = String(date.getDate()).padStart(2, '0');
+  const y = date.getFullYear(),
+    m = String(date.getMonth() + 1).padStart(2, "0"),
+    d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 function renderReportCalendar() {
-  const grid = $('#reportCalendarGrid');
+  const grid = $("#reportCalendarGrid");
   if (!grid) return;
-  const year = calendarMonth.getFullYear(), month = calendarMonth.getMonth();
-  $('#reportCalendarMonth').textContent = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  const first = new Date(year, month, 1), start = new Date(year, month, 1 - first.getDay());
+  const year = calendarMonth.getFullYear(),
+    month = calendarMonth.getMonth();
+  $("#reportCalendarMonth").textContent = calendarMonth.toLocaleDateString(
+    undefined,
+    { month: "long", year: "numeric" },
+  );
+  const first = new Date(year, month, 1),
+    start = new Date(year, month, 1 - first.getDay());
   const reportsByDate = new Map();
-  adminReportCache.forEach(report => {
+  adminReportCache.forEach((report) => {
     const stamp = new Date(report.created_at);
     if (!Number.isNaN(stamp.getTime())) {
       const key = dateKey(stamp);
@@ -540,60 +1077,140 @@ function renderReportCalendar() {
     }
   });
   grid.innerHTML = Array.from({ length: 42 }, (_, i) => {
-    const day = new Date(start); day.setDate(start.getDate() + i);
-    const key = dateKey(day), items = reportsByDate.get(key) || [];
-    const classes = ['calendar-day', day.getMonth() !== month ? 'outside-month' : '', key === dateKey(new Date()) ? 'today' : '', key === calendarSelectedDate ? 'selected' : '', items.length ? 'has-reports' : ''].filter(Boolean).join(' ');
-    return `<button type="button" class="${classes}" data-calendar-date="${key}" aria-label="${day.toLocaleDateString()}${items.length ? `, ${items.length} reports` : ', no reports'}" aria-pressed="${key === calendarSelectedDate}"><span>${day.getDate()}</span>${items.length ? `<i title="${items.length} reports"></i>` : ''}</button>`;
-  }).join('');
-  $$('[data-calendar-date]').forEach(button => button.addEventListener('click', () => {
-    calendarSelectedDate = button.dataset.calendarDate;
-    renderReportCalendar();
-  }));
+    const day = new Date(start);
+    day.setDate(start.getDate() + i);
+    const key = dateKey(day),
+      items = reportsByDate.get(key) || [];
+    const classes = [
+      "calendar-day",
+      day.getMonth() !== month ? "outside-month" : "",
+      key === dateKey(new Date()) ? "today" : "",
+      key === calendarSelectedDate ? "selected" : "",
+      items.length ? "has-reports" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return `<button type="button" class="${classes}" data-calendar-date="${key}" aria-label="${day.toLocaleDateString()}${items.length ? `, ${items.length} reports` : ", no reports"}" aria-pressed="${key === calendarSelectedDate}"><span>${day.getDate()}</span>${items.length ? `<i title="${items.length} reports"></i>` : ""}</button>`;
+  }).join("");
+  $$("[data-calendar-date]").forEach((button) =>
+    button.addEventListener("click", () => {
+      calendarSelectedDate = button.dataset.calendarDate;
+      renderReportCalendar();
+    }),
+  );
   const selectedReports = reportsByDate.get(calendarSelectedDate) || [];
   const selected = new Date(`${calendarSelectedDate}T00:00:00`);
-  $('#calendarDayReports').innerHTML = `<div class="calendar-day-heading"><b>Reports for ${selected.toLocaleDateString(undefined, { dateStyle: 'full' })}</b><span>${selectedReports.length} report${selectedReports.length === 1 ? '' : 's'}</span></div>` + (selectedReports.length ? selectedReports.map(r => `<article class="calendar-report-item"><div><b>${escapeHtml(r.title || r.category || 'Problem report')}</b><p>${escapeHtml(r.room_name || 'Location not specified')} · ${escapeHtml(r.category || 'Uncategorized')}</p><p>${escapeHtml(r.description || '')}</p><small>${new Date(r.created_at).toLocaleString()} · ${escapeHtml(r.status || 'Submitted')}</small></div><span class="status-pill">${escapeHtml(r.status || 'Submitted')}</span></article>`).join('') : '<p class="muted calendar-empty">No reports were submitted on this date.</p>');
+  $("#calendarDayReports").innerHTML =
+    `<div class="calendar-day-heading"><b>Reports for ${selected.toLocaleDateString(undefined, { dateStyle: "full" })}</b><span>${selectedReports.length} report${selectedReports.length === 1 ? "" : "s"}</span></div>` +
+    (selectedReports.length
+      ? selectedReports
+          .map(
+            (r) =>
+              `<article class="calendar-report-item"><div><b>${escapeHtml(r.title || r.category || "Problem report")}</b><p>${escapeHtml(r.room_name || "Location not specified")} · ${escapeHtml(r.category || "Uncategorized")}</p><p>${escapeHtml(r.description || "")}</p><small>${new Date(r.created_at).toLocaleString()} · ${escapeHtml(r.status || "Submitted")}</small></div><span class="status-pill">${escapeHtml(r.status || "Submitted")}</span></article>`,
+          )
+          .join("")
+      : '<p class="muted calendar-empty">No reports were submitted on this date.</p>');
 }
-$('#calendarPrev')?.addEventListener('click', () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1); renderReportCalendar(); });
-$('#calendarNext')?.addEventListener('click', () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1); renderReportCalendar(); });
-$('#calendarToday')?.addEventListener('click', () => { const now = new Date(); calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); calendarSelectedDate = dateKey(now); renderReportCalendar(); });
+$("#calendarPrev")?.addEventListener("click", () => {
+  calendarMonth = new Date(
+    calendarMonth.getFullYear(),
+    calendarMonth.getMonth() - 1,
+    1,
+  );
+  renderReportCalendar();
+});
+$("#calendarNext")?.addEventListener("click", () => {
+  calendarMonth = new Date(
+    calendarMonth.getFullYear(),
+    calendarMonth.getMonth() + 1,
+    1,
+  );
+  renderReportCalendar();
+});
+$("#calendarToday")?.addEventListener("click", () => {
+  const now = new Date();
+  calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  calendarSelectedDate = dateKey(now);
+  renderReportCalendar();
+});
 
-const REPORT_STATUSES=['Submitted','Under Review','In Progress','Resolved','Rejected'];
-async function loadAdminReports(){
-  if(currentUser?.role!=='admin')return;
-  const target=$('#adminReportsList');if(!target)return;
-  target.innerHTML='<p class="muted">Loading reports…</p>';
-  try{
-    adminReportCache=await api('/api/reports');
-    const counts={Submitted:0,'Under Review':0,'In Progress':0,Resolved:0,Rejected:0};
-    adminReportCache.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;});
-    $('#adminReportSummary').innerHTML=`<div><b>${adminReportCache.length}</b><small>Total reports</small></div><div><b>${counts.Submitted}</b><small>New</small></div><div><b>${counts['Under Review']}</b><small>Under review</small></div><div><b>${counts['In Progress']}</b><small>In progress</small></div><div><b>${counts.Resolved}</b><small>Resolved</small></div>`;
+const REPORT_STATUSES = [
+  "Submitted",
+  "Under Review",
+  "In Progress",
+  "Resolved",
+  "Rejected",
+];
+async function loadAdminReports() {
+  if (currentUser?.role !== "admin") return;
+  const target = $("#adminReportsList");
+  if (!target) return;
+  target.innerHTML = '<p class="muted">Loading reports…</p>';
+  try {
+    adminReportCache = await api("/api/reports");
+    const counts = {
+      Submitted: 0,
+      "Under Review": 0,
+      "In Progress": 0,
+      Resolved: 0,
+      Rejected: 0,
+    };
+    adminReportCache.forEach((r) => {
+      if (counts[r.status] !== undefined) counts[r.status]++;
+    });
+    $("#adminReportSummary").innerHTML =
+      `<div><b>${adminReportCache.length}</b><small>Total reports</small></div><div><b>${counts.Submitted}</b><small>New</small></div><div><b>${counts["Under Review"]}</b><small>Under review</small></div><div><b>${counts["In Progress"]}</b><small>In progress</small></div><div><b>${counts.Resolved}</b><small>Resolved</small></div>`;
     renderAdminReports();
     renderReportCalendar();
-  }catch(err){target.innerHTML=`<div class="directory-empty"><b>Unable to load reports</b><p>${escapeHtml(err.message)}</p></div>`;}
+  } catch (err) {
+    target.innerHTML = `<div class="directory-empty"><b>Unable to load reports</b><p>${escapeHtml(err.message)}</p></div>`;
+  }
 }
-function renderAdminReports(){
-  const list=adminReportStatusFilter==='All'?adminReportCache:adminReportCache.filter(r=>r.status===adminReportStatusFilter);
-  $('#adminReportsList').innerHTML=list.length?`<div class="admin-report-table-wrap"><table class="admin-report-table"><thead><tr><th>Problem report</th><th>Submitted by</th><th>Location</th><th>Priority</th><th>Date</th><th>Attachment</th><th>Status</th></tr></thead><tbody>${list.map(r=>`<tr><td><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.category)} · ${escapeHtml(r.description||'')}</small></td><td>${escapeHtml(r.contact_name||r.full_name||'Not provided')}<small>${escapeHtml(r.contact_email||'No email provided')}</small></td><td>${escapeHtml(r.building_name||'CICS Building')}<small>${escapeHtml(r.room_name||'Room not specified')}</small></td><td><span class="priority-pill ${String(r.priority||'Medium').toLowerCase()}">${escapeHtml(r.priority||'Medium')}</span></td><td>${new Date(r.created_at).toLocaleDateString()}</td><td>${r.image_url?`<a href="${r.image_url}" target="_blank" rel="noopener">View image ↗</a>`:'<span class="muted">None</span>'}</td><td><select class="admin-status-select" data-admin-status-id="${r.id}">${REPORT_STATUSES.map(status=>`<option value="${status}" ${r.status===status?'selected':''}>${status}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`:'<div class="directory-empty"><b>No reports to display.</b><p>Submitted problem reports will appear here.</p></div>';
-  $$('[data-admin-status-id]').forEach(select=>select.addEventListener('change',async()=>{
-    const previous=adminReportCache.find(r=>String(r.id)===select.dataset.adminStatusId)?.status;
-    select.disabled=true;
-    try{
-      await api(`/api/reports/${select.dataset.adminStatusId}/status`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:select.value})});
-      toast('Report status updated.');await loadAdminReports();
-    }catch(err){toast(err.message);select.value=previous||'Submitted';select.disabled=false;}
-  }));
+function renderAdminReports() {
+  const list =
+    adminReportStatusFilter === "All"
+      ? adminReportCache
+      : adminReportCache.filter((r) => r.status === adminReportStatusFilter);
+  $("#adminReportsList").innerHTML = list.length
+    ? `<div class="admin-report-table-wrap"><table class="admin-report-table"><thead><tr><th>Problem report</th><th>Submitted by</th><th>Location</th><th>Priority</th><th>Date</th><th>Attachment</th><th>Status</th></tr></thead><tbody>${list.map((r) => `<tr><td><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.category)} · ${escapeHtml(r.description || "")}</small></td><td>${escapeHtml(r.contact_name || r.full_name || "Not provided")}<small>${escapeHtml(r.contact_email || "No email provided")}</small></td><td>${escapeHtml(r.building_name || "CICS Building")}<small>${escapeHtml(r.room_name || "Room not specified")}</small></td><td><span class="priority-pill ${String(r.priority || "Medium").toLowerCase()}">${escapeHtml(r.priority || "Medium")}</span></td><td>${new Date(r.created_at).toLocaleDateString()}</td><td>${r.image_url ? `<a href="${r.image_url}" target="_blank" rel="noopener">View image ↗</a>` : '<span class="muted">None</span>'}</td><td><select class="admin-status-select" data-admin-status-id="${r.id}">${REPORT_STATUSES.map((status) => `<option value="${status}" ${r.status === status ? "selected" : ""}>${status}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>`
+    : '<div class="directory-empty"><b>No reports to display.</b><p>Submitted problem reports will appear here.</p></div>';
+  $$("[data-admin-status-id]").forEach((select) =>
+    select.addEventListener("change", async () => {
+      const previous = adminReportCache.find(
+        (r) => String(r.id) === select.dataset.adminStatusId,
+      )?.status;
+      select.disabled = true;
+      try {
+        await api(`/api/reports/${select.dataset.adminStatusId}/status`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: select.value }),
+        });
+        toast("Report status updated.");
+        await loadAdminReports();
+      } catch (err) {
+        toast(err.message);
+        select.value = previous || "Submitted";
+        select.disabled = false;
+      }
+    }),
+  );
 }
-$('#adminReportRefresh').addEventListener('click',loadAdminReports);
-$('#adminReportFilter').addEventListener('change',e=>{adminReportStatusFilter=e.target.value;renderAdminReports();});
+$("#adminReportRefresh").addEventListener("click", loadAdminReports);
+$("#adminReportFilter").addEventListener("change", (e) => {
+  adminReportStatusFilter = e.target.value;
+  renderAdminReports();
+});
 // Refresh the admin report cache periodically so newly submitted reports appear in the calendar.
-setInterval(() => { if (currentUser?.role === 'admin' && !document.hidden) loadAdminReports(); }, 60000);
+setInterval(() => {
+  if (currentUser?.role === "admin" && !document.hidden) loadAdminReports();
+}, 60000);
 
-
-(async function init(){
+(async function init() {
   try {
     await initSupabaseClient();
-  } catch(error) {
-    console.error('[Findr Auth]', error);
+  } catch (error) {
+    console.error("[Findr Auth]", error);
   }
 
   // Never redirect to the main interface during password recovery.
@@ -603,7 +1220,7 @@ setInterval(() => { if (currentUser?.role === 'admin' && !document.hidden) loadA
   }
 
   try {
-    const data = await api('/api/auth/me');
+    const data = await api("/api/auth/me");
 
     // Check again in case password recovery started during the API request.
     if (passwordRecoveryActive) {
@@ -615,11 +1232,11 @@ setInterval(() => { if (currentUser?.role === 'admin' && !document.hidden) loadA
       currentUser = data.user;
       showApp();
       await loadReferenceData();
-      go('home');
+      go("home");
     } else {
       showAuth(false);
     }
-  } catch(error) {
+  } catch (error) {
     if (!passwordRecoveryActive) {
       showAuth(false);
     }

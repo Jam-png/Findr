@@ -3163,3 +3163,315 @@ body.dark-theme .rules-tabs {
     background: #071f3b;
   }
 }
+
+/* Shared theme control on the login and dashboard interfaces */
+.auth-theme-toggle {
+  position: absolute;
+  z-index: 5;
+  top: 22px;
+  right: 24px;
+  border: 1px solid #ffffff80;
+  border-radius: 999px;
+  padding: 10px 15px;
+  background: #071f3bd9;
+  color: #fff;
+  font: 700 12px inherit;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 5px 18px #00152d30;
+}
+.auth-theme-toggle:hover {
+  background: #1260a7;
+}
+body.light-theme .auth-theme-toggle {
+  background: #fff;
+  color: #17436b;
+  border-color: #c8d9e9;
+}
+body.dark-theme .auth-shell {
+  background-color: #061b34;
+}
+body.dark-theme .auth-shell:before,
+body.dark-theme .auth-shell:after {
+  border-color: #8bc8f044;
+}
+body.dark-theme .auth-card-wrap {
+  background: linear-gradient(145deg, #0d2947f5, #102f50f0);
+  border-color: #315575;
+  color: #e4eef8;
+  box-shadow:
+    0 25px 80px #00102099,
+    inset 0 2px 0 #ffffff12;
+}
+body.dark-theme .auth-card-wrap .eyebrow,
+body.dark-theme .auth-card-wrap h2,
+body.dark-theme .auth-card-wrap label {
+  color: #e4eef8;
+}
+body.dark-theme .auth-card-wrap .muted,
+body.dark-theme .auth-card-wrap .center {
+  color: #aec4d9;
+}
+body.dark-theme .auth-card-wrap .tabs {
+  background: #09223d;
+  border-color: #31516f;
+}
+body.dark-theme .auth-card-wrap .tab {
+  color: #b8cde0;
+}
+body.dark-theme .auth-card-wrap .tab.active {
+  background: #164a78;
+  color: #fff;
+}
+body.dark-theme .auth-card-wrap .form-card {
+  background: #0a2340;
+  border-color: #31516f;
+}
+body.dark-theme .auth-card-wrap input,
+body.dark-theme .auth-card-wrap select {
+  background: #071d35;
+  border-color: #365875;
+  color: #e8f3fc;
+}
+body.dark-theme .auth-card-wrap input::placeholder {
+  color: #8ba6bf;
+}
+body.dark-theme .auth-card-wrap .show-password {
+  background: #071d35;
+  color: #80c9f2;
+}
+@media (max-width: 560px) {
+  .auth-theme-toggle {
+    top: 12px;
+    right: 12px;
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+  .auth-panel {
+    padding-top: 48px;
+  }
+}
+
+/* Accessibility and layout corrections: high-contrast themes and centered admin integrations. */
+#integrationStatus.feature-grid {
+  grid-template-columns: repeat(2, minmax(240px, 340px));
+  justify-content: center;
+  align-items: stretch;
+  gap: 18px;
+}
+#integrationStatus .integration-card {
+  min-width: 0;
+}
+body.dark-theme #integrationStatus .integration-card {
+  background: #0d2947;
+  border-color: #315575;
+  color: #edf6ff;
+}
+body.dark-theme #integrationStatus .integration-card p {
+  color: #c2d4e5;
+}
+body.dark-theme .integration-card .integration-state {
+  color: #b8f3d0;
+  background: #145238;
+}
+body.dark-theme .integration-card .integration-state.pending {
+  color: #ffe0a3;
+  background: #594018;
+}
+
+/* Dark theme: override legacy light-only component colors so every label remains readable. */
+body.dark-theme {
+  color: #edf5ff;
+}
+body.dark-theme p,
+body.dark-theme li,
+body.dark-theme label,
+body.dark-theme small,
+body.dark-theme .muted,
+body.dark-theme .section-heading,
+body.dark-theme .directory-results-heading,
+body.dark-theme .admin-report-toolbar,
+body.dark-theme .report-intro > p,
+body.dark-theme .report-intro ol,
+body.dark-theme .about-page blockquote,
+body.dark-theme .calendar-weekdays span,
+body.dark-theme .calendar-day-heading span {
+  color: #c4d5e6;
+}
+body.dark-theme h1,
+body.dark-theme h2,
+body.dark-theme h3,
+body.dark-theme h4,
+body.dark-theme b,
+body.dark-theme strong,
+body.dark-theme .directory-title-row h1,
+body.dark-theme .section-heading h2 {
+  color: #f1f7ff;
+}
+body.dark-theme .card,
+body.dark-theme .quick-card,
+body.dark-theme .feature-grid article,
+body.dark-theme .admin-report-summary > div,
+body.dark-theme .admin-reports-list,
+body.dark-theme .admin-calendar-card,
+body.dark-theme .report-card,
+body.dark-theme .form-card,
+body.dark-theme .contact-grid article,
+body.dark-theme .room-details,
+body.dark-theme .floor-sidebar {
+  background: #0d2947;
+  border-color: #31516f;
+  color: #edf5ff;
+}
+body.dark-theme input,
+body.dark-theme select,
+body.dark-theme textarea,
+body.dark-theme .directory-search input,
+body.dark-theme .admin-report-toolbar select {
+  background: #071f39 !important;
+  border-color: #42617f !important;
+  color: #f1f7ff !important;
+}
+body.dark-theme input::placeholder,
+body.dark-theme textarea::placeholder {
+  color: #a9bfd3 !important;
+  opacity: 1;
+}
+body.dark-theme .outline,
+body.dark-theme .calendar-controls button,
+body.dark-theme .rules-tab,
+body.dark-theme .floor-button,
+body.dark-theme .directory-filter {
+  background: #153756;
+  color: #e8f3ff;
+  border-color: #3a5b79;
+}
+body.dark-theme .rules-list li,
+body.dark-theme .toilet-rule-card,
+body.dark-theme .toilet-rule-card li,
+body.dark-theme .calendar-day,
+body.dark-theme .calendar-report-item,
+body.dark-theme .admin-report-table td,
+body.dark-theme .admin-report-table th {
+  background: #102f4e;
+  color: #eaf4ff;
+  border-color: #345675;
+}
+body.dark-theme .toilet-rule-card.dos h2 {
+  color: #75e0b2;
+}
+body.dark-theme .toilet-rule-card.donts h2 {
+  color: #ff9e9e;
+}
+body.dark-theme .room-tile,
+body.dark-theme .plan-side-zone,
+body.dark-theme .plan-room,
+body.dark-theme .plan-hallway,
+body.dark-theme .facility-marker {
+  background: #153756 !important;
+  color: #eaf4ff !important;
+  border-color: #416482 !important;
+}
+body.dark-theme .room-tile small,
+body.dark-theme .plan-room small,
+body.dark-theme .plan-hallway span {
+  color: #c3d7e9 !important;
+}
+body.dark-theme .room-grid {
+  background: #09223d;
+  border-color: #31516f;
+}
+body.dark-theme .navigation-guide,
+body.dark-theme .info-callout {
+  background: #123957;
+  border-color: #3b6685;
+  color: #eaf4ff;
+}
+body.dark-theme .detail-type {
+  background: #164a78;
+  color: #dff2ff;
+}
+body.dark-theme .report-row {
+  color: #eaf4ff;
+  border-color: #31516f;
+}
+body.dark-theme .report-row p,
+body.dark-theme .report-row small {
+  color: #c3d5e6;
+}
+body.dark-theme .directory-tile {
+  color: #edf6ff;
+}
+body.dark-theme .directory-tile small,
+body.dark-theme .directory-tile-floor {
+  color: #c1d4e6;
+}
+body.dark-theme .directory-tile-icon {
+  background: #17436a;
+  color: #a9dcff;
+}
+body.dark-theme .rules-tabs {
+  border-color: #31516f;
+}
+body.dark-theme .rules-page .rules-tab {
+  color: #eaf4ff;
+}
+body.dark-theme .calendar-day.outside-month {
+  color: #91a9bf;
+}
+body.dark-theme .calendar-day.selected {
+  color: #fff;
+}
+body.dark-theme .auth-card-wrap p,
+body.dark-theme .auth-card-wrap .muted {
+  color: #c6d8e9;
+}
+
+/* Light theme: use dark ink on all pale surfaces and stronger muted-text contrast. */
+body.light-theme {
+  color: #172d46;
+}
+body.light-theme p,
+body.light-theme li,
+body.light-theme label,
+body.light-theme small,
+body.light-theme .muted,
+body.light-theme .report-intro > p,
+body.light-theme .report-intro ol,
+body.light-theme .calendar-weekdays span,
+body.light-theme .calendar-day-heading span {
+  color: #40566d;
+}
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme h4,
+body.light-theme b,
+body.light-theme strong {
+  color: #142f4b;
+}
+body.light-theme input,
+body.light-theme select,
+body.light-theme textarea {
+  color: #172d46;
+  background: #fff;
+}
+body.light-theme input::placeholder,
+body.light-theme textarea::placeholder {
+  color: #60758b;
+  opacity: 1;
+}
+body.light-theme .integration-card {
+  background: #fff;
+  color: #17324e;
+  border-color: #d5e1ec;
+}
+body.light-theme .integration-card p {
+  color: #40566d;
+}
+@media (max-width: 700px) {
+  #integrationStatus.feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+}
