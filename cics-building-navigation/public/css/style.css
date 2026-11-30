@@ -3475,3 +3475,58 @@ body.light-theme .integration-card p {
     justify-content: stretch;
   }
 }
+
+/* Focused admin status control polish */
+.admin-report-table td:last-child {
+  min-width: 150px;
+  width: 165px;
+}
+.admin-status-select {
+  width: 100%;
+  min-width: 138px;
+  min-height: 38px;
+  padding: 8px 32px 8px 12px;
+  border: 1px solid #cbd8e6;
+  border-radius: 10px;
+  background: #f1f6fb;
+  color: #193c60;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: inset 0 1px 2px rgba(20, 50, 80, 0.05);
+  cursor: pointer;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    background 0.18s;
+}
+.admin-status-select:focus {
+  outline: none;
+  border-color: #3184d7;
+  box-shadow: 0 0 0 3px rgba(49, 132, 215, 0.16);
+}
+.admin-status-select:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+body.dark-theme .admin-status-select {
+  background: #173b5c;
+  color: #edf6ff;
+  border-color: #426483;
+}
+body.dark-theme .admin-status-select:focus {
+  border-color: #79baff;
+  box-shadow: 0 0 0 3px rgba(121, 186, 255, 0.18);
+}
+.contact-grid article small a {
+  color: #1765c5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+.contact-grid article small a:hover {
+  text-decoration: underline;
+}
+body.dark-theme .contact-grid article small a {
+  color: #8ecfff;
+}

@@ -482,36 +482,34 @@ const FLOOR_PLANS = {
       },
     ],
     main: [
+      ...["101", "102", "103", "104", "105", "106"].map((n) => ({
+        key: n,
+        label: "Room " + n,
+        kind: "classroom",
+      })),
       {
         key: "ORGS-OFFICE",
         label: "CICS Orgs Office",
         kind: "office",
-        short: "Orgs Office",
+        short: "CICS Orgs Office",
       },
-      ...["101", "102", "103", "104", "105", "106"].map((n) => ({
-        key: n,
-        label: `Room ${n}`,
-        kind: "classroom",
-      })),
-    ],
-    right: [
       {
         key: "UTILITY",
         label: "Utility Room",
         kind: "facility",
         short: "Utility Room",
       },
+    ],
+    right: [
       {
-        key: "FACULTY-TOILET",
-        label: "Faculty Toilet",
+        key: "ALL-GENDERS-BATHROOM",
+        label: "All-Genders Bathroom",
         kind: "facility",
-        short: "Faculty Toilet",
+        short: "All-Genders Bathroom",
       },
     ],
   },
   2: {
-    // The source map shows a faculty-toilet marker at both ends, while its directory
-    // lists one Faculty Toilet destination. Both visual markers resolve to that record.
     left: [
       {
         key: "FACULTY-TOILET",
@@ -524,7 +522,6 @@ const FLOOR_PLANS = {
       { key: "201", label: "Room 201", kind: "classroom" },
       { key: "202", label: "Room 202", kind: "classroom" },
       { key: "A", label: "CPE Faculty", kind: "office" },
-      { key: "B", label: "CICS Student Services", kind: "office" },
       { key: "C", label: "Consultation Office", kind: "office" },
       { key: "D", label: "CICS Faculty", kind: "office" },
       { key: "E", label: "Dean's Office", kind: "office" },
@@ -535,18 +532,31 @@ const FLOOR_PLANS = {
         label: "Faculty Toilet",
         kind: "facility",
         short: "Faculty Toilet",
-        visualOnly: true,
       },
     ],
   },
   3: {
-    left: [],
+    left: [
+      {
+        key: "WOMENS-TOILET",
+        label: "Women's Toilet",
+        kind: "facility",
+        short: "Women's Toilet",
+      },
+    ],
     main: ["1", "2", "3", "4", "5", "6"].map((n) => ({
-      key: `LAB${n}`,
-      label: `Lab ${n}`,
+      key: "LAB" + n,
+      label: "Lab " + n,
       kind: "lab",
     })),
-    right: [],
+    right: [
+      {
+        key: "MENS-TOILET",
+        label: "Men's Toilet",
+        kind: "facility",
+        short: "Men's Toilet",
+      },
+    ],
   },
   4: {
     left: [
@@ -557,13 +567,16 @@ const FLOOR_PLANS = {
         short: "Women's Toilet",
       },
     ],
-    // Room 402 is retained from the written room directory. The source illustration
-    // has an unclear "EDL" label in this position, so it is not treated as a separate room.
     main: [
       { key: "401", label: "Room 401", kind: "classroom" },
-      { key: "PHYSICS-LAB", label: "Physics Lab", kind: "lab" },
+      {
+        key: "402",
+        label: "Room 402 / Physics Lab",
+        kind: "lab",
+        short: "Room 402 / Physics Lab",
+      },
       { key: "SMART-CLASSROOM", label: "Smart Classroom", kind: "classroom" },
-      { key: "402", label: "Room 402", kind: "classroom" },
+      { key: "EDL", label: "EDL", kind: "lab" },
       { key: "TECH-LAB", label: "Tech Lab", kind: "lab" },
       { key: "ITL", label: "ITL", kind: "lab" },
     ],
@@ -580,7 +593,7 @@ const FLOOR_PLANS = {
     left: [],
     main: ["501", "502", "503", "504", "505", "506"].map((n) => ({
       key: n,
-      label: `Room ${n}`,
+      label: "Room " + n,
       kind: "classroom",
     })),
     right: [],
@@ -598,6 +611,8 @@ function roomForPlanSlot(slot, floorRooms) {
   const aliases = {
     cicsorgsoffice: ["orgsoffice", "cicsorgsoffice"],
     utilityroom: ["utility", "utilityroom"],
+    allgendersbathroom: ["allgendersbathroom", "allgenderbathroom"],
+    edl: ["edl"],
     womenstoilet: ["womenstoilet", "womensrestroom"],
     facultytoilet: ["facultytoilet"],
     menstoilet: ["menstoilet", "mensrestroom"],
@@ -610,6 +625,7 @@ function roomForPlanSlot(slot, floorRooms) {
     label,
     ...(aliases[normaliseRoomValue(slot.label)] || []),
   ];
+  if (key === "402") candidates.push("physicslab", "room402physicslab");
   return floorRooms.find(
     (r) =>
       candidates.includes(normaliseRoomValue(r.room_number)) ||
@@ -866,26 +882,11 @@ function destinationIcon(category) {
 function getDirectoryRooms() {
   let list = [...rooms];
   // Hide these records from the directory only; the database and interactive floor map remain untouched.
-  list = list.filter(
-    (r) =>
-      !(
-        Number(r.floor_number) === 3 &&
-        /faculty office/i.test(r.room_name || "")
-      ) &&
-      !(
-        Number(r.floor_number) === 4 &&
-        /^(men'?s|women'?s) toilet$/i.test(String(r.room_name || "").trim())
-      ),
-  );
+  // The destination directory is driven by the same floor assignments as the building map.
   if (directoryMode === "laboratories")
     list = list.filter((r) => destinationCategory(r) === "Laboratories");
   if (directoryMode === "offices")
-    list = list.filter(
-      (r) =>
-        destinationCategory(r) === "Offices" &&
-        [1, 2].includes(Number(r.floor_number)) &&
-        (Number(r.floor_number) !== 1 || /orgs/i.test(r.room_name || "")),
-    );
+    list = list.filter((r) => destinationCategory(r) === "Offices");
   if (directoryCategory !== "All")
     list = list.filter((r) => destinationCategory(r) === directoryCategory);
   const q = $("#directorySearch").value.trim().toLowerCase();
