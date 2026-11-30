@@ -482,17 +482,17 @@ const FLOOR_PLANS = {
       },
     ],
     main: [
-      ...["101", "102", "103", "104", "105", "106"].map((n) => ({
-        key: n,
-        label: "Room " + n,
-        kind: "classroom",
-      })),
       {
         key: "ORGS-OFFICE",
         label: "CICS Orgs Office",
         kind: "office",
         short: "CICS Orgs Office",
       },
+      ...["101", "102", "103", "104", "105", "106"].map((n) => ({
+        key: n,
+        label: "Room " + n,
+        kind: "classroom",
+      })),
       {
         key: "UTILITY",
         label: "Utility Room",
