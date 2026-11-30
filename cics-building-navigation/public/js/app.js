@@ -615,7 +615,26 @@ function destinationCategory(room){
 }
 function destinationIcon(category){return category==='Laboratories'?'♧':category==='Offices'?'▤':category==='Facilities'?'♙':'▣';}
 function getDirectoryRooms(){
-  let list = getVisibleDestinationRooms();
+  // Directory-only exclusions. These do NOT affect getVisibleDestinationRooms()
+  // or the clickable markers rendered on the building floor plans.
+  let list = getVisibleDestinationRooms().filter(room => {
+    const floor = Number(room.floor_number);
+    const name = normaliseRoomValue(room.room_name);
+
+    // Hide Faculty Office from View All Destinations on the 3rd floor only.
+    if (floor === 3 && name.includes('facultyoffice')) return false;
+
+    // Hide the 4th-floor men's and women's toilets from the directory only.
+    // Their records and floor-plan markers remain available on the building map.
+    if (floor === 4 && (
+      name.includes('menstoilet') ||
+      name.includes('womenstoilet') ||
+      name.includes('mensrestroom') ||
+      name.includes('womensrestroom')
+    )) return false;
+
+    return true;
+  });
   if(directoryMode==='laboratories') list=list.filter(r=>destinationCategory(r)==='Laboratories');
   if(directoryMode==='offices') list=list.filter(r=>destinationCategory(r)==='Offices' && ([1,2].includes(Number(r.floor_number))) && (Number(r.floor_number)!==1 || /orgs/i.test(r.room_name||'')));
   if(directoryCategory!=='All') list=list.filter(r=>destinationCategory(r)===directoryCategory);
