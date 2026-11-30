@@ -3307,169 +3307,411 @@ footer span {
   }
 }
 
+/* =========================================
+   FINDR CAMPUS ROUTE SIMULATOR
+   ========================================= */
+#authView.auth-shell {
+  background-image:
+    linear-gradient(115deg, rgba(3, 22, 55, 0.48), rgba(4, 49, 84, 0.2)),
+    url("/images/Loginbg.png");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+#authView .auth-panel {
+  background: transparent;
+}
+#authView .auth-intro {
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 15, 40, 0.45);
+}
+#authView .auth-intro p,
+#authView .auth-intro .eyebrow {
+  color: #d6efff;
+}
+#authView .auth-intro .brand {
+  color: #fff;
+}
+#authView .auth-card-wrap > .muted,
+#authView .auth-card-wrap > p.muted {
+  color: #dbeaf7;
+}
 
-/* ==========================================================
-   FINDR RESPONSIVE FIX + LOGIN BACKGROUND (November 2026)
-   Keeps the existing desktop design and floor-plan proportions.
-========================================================== */
+#appView .campus-page {
+  max-width: 1320px;
+}
+.campus-title-row {
+  align-items: flex-start;
+  gap: 20px;
+}
+.campus-title-row h1 {
+  margin: 8px 0;
+}
+.campus-intro-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  margin: 22px 0;
+  border: 1px solid rgba(76, 198, 224, 0.34);
+  border-radius: 14px;
+  background: rgba(15, 54, 88, 0.82);
+}
+.campus-start-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+  background: #55e2b0;
+  box-shadow: 0 0 0 5px rgba(85, 226, 176, 0.14);
+}
+.campus-intro-strip b,
+.campus-intro-strip small {
+  display: block;
+}
+.campus-intro-strip small {
+  color: #a9c6df;
+  margin-top: 3px;
+}
+.campus-map-card,
+.campus-route-instructions {
+  border: 1px solid #2b557b;
+  border-radius: 18px;
+  background: rgba(10, 36, 67, 0.94);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+.campus-map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 22px 12px;
+}
+.campus-map-heading h2 {
+  margin: 4px 0 0;
+}
+.campus-map-tag {
+  color: #78f0e7;
+  border: 1px solid rgba(85, 225, 224, 0.4);
+  background: rgba(20, 185, 200, 0.1);
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.campus-map-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0 14px;
+}
+.campus-map-svg {
+  display: block;
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  border-radius: 12px;
+}
+.campus-map-ground {
+  fill: #f7fbff;
+  stroke: #9fb8cc;
+  stroke-width: 2;
+}
+.campus-landmark rect {
+  fill: #edf3f8;
+  stroke: #7f96aa;
+  stroke-width: 2;
+}
+.campus-landmark text {
+  fill: #344b60;
+  font:
+    14px Arial,
+    sans-serif;
+}
+.campus-landmark.cics-landmark rect {
+  fill: #d9fbff;
+  stroke: #09a9c5;
+  stroke-width: 4;
+}
+.campus-landmark.cics-landmark text {
+  fill: #07516d;
+  font-weight: 800;
+}
+.campus-landmark .cics-caption {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+}
+.campus-route-path {
+  fill: none;
+  stroke: #a9bac8;
+  stroke-width: 13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.62;
+  stroke-dasharray: 5 13;
+  transition:
+    stroke 0.2s ease,
+    opacity 0.2s ease,
+    stroke-width 0.2s ease;
+}
+.campus-route-path.active {
+  stroke: #08bed0;
+  stroke-width: 10;
+  opacity: 1;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 5px rgba(8, 190, 208, 0.55));
+}
+.campus-gate path {
+  stroke: #0a966f;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+.campus-gate text {
+  fill: #087e62;
+  font:
+    bold 13px Arial,
+    sans-serif;
+  letter-spacing: 0.8px;
+}
+.campus-exit-label {
+  fill: #6b7d8d;
+  font:
+    bold 12px Arial,
+    sans-serif;
+}
+.campus-north text {
+  fill: #52697d;
+  font:
+    bold 13px Arial,
+    sans-serif;
+}
+.campus-north path {
+  fill: none;
+  stroke: #52697d;
+  stroke-width: 2;
+}
+.campus-walker circle,
+.campus-walker path {
+  fill: #ffbf47;
+  stroke: #8a5700;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.campus-walker {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.campus-map-note {
+  margin: 0;
+  padding: 10px 18px 16px;
+  color: #a9c1d8;
+  font-size: 11px;
+}
+.campus-route-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+  align-items: stretch;
+}
+.campus-route-choice {
+  padding: 18px;
+  border: 1px solid #294f74;
+  border-radius: 16px;
+  background: rgba(12, 43, 76, 0.8);
+}
+.campus-route-buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.campus-route-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  border: 1px solid #355c80;
+  border-radius: 12px;
+  background: #102f53;
+  color: #eaf5ff;
+  cursor: pointer;
+  transition: 0.18s ease;
+}
+.campus-route-button:hover,
+.campus-route-button.selected {
+  border-color: #28c9d8;
+  background: #12456b;
+  box-shadow: 0 0 0 2px rgba(40, 201, 216, 0.12);
+}
+.route-number {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 10px;
+  color: #72e7e8;
+  background: rgba(20, 185, 200, 0.14);
+  font-weight: 800;
+}
+.campus-route-button b,
+.campus-route-button small {
+  display: block;
+}
+.campus-route-button small {
+  margin-top: 4px;
+  color: #afc7dd;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.campus-route-instructions {
+  padding: 18px;
+}
+.campus-instruction-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.campus-instruction-top b {
+  color: #f1f8ff;
+}
+#campusRouteStatus {
+  color: #66dfd9;
+  font-size: 11px;
+  font-weight: 800;
+}
+#campusRouteDescription {
+  color: #bdd1e4;
+  font-size: 13px;
+  line-height: 1.65;
+}
+#campusRouteSteps {
+  color: #d8e8f6;
+  padding-left: 22px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.campus-simulation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.campus-simulation-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 850px) {
+  .campus-route-controls {
+    grid-template-columns: 1fr;
+  }
+  .campus-title-row {
+    flex-direction: column;
+  }
+}
+@media (max-width: 600px) {
+  #authView.auth-shell {
+    background-attachment: scroll;
+  }
+  .campus-page {
+    padding-left: 4% !important;
+    padding-right: 4% !important;
+  }
+  .campus-map-heading {
+    padding: 16px 14px 10px;
+  }
+  .campus-map-scroll {
+    padding: 0 8px;
+  }
+  .campus-map-svg {
+    min-width: 640px;
+  }
+  .campus-map-note {
+    line-height: 1.5;
+  }
+  .campus-simulation-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .campus-simulation-actions button {
+    width: 100%;
+  }
+}
+
+/* Mobile viewport containment: prevent the app background and content from splitting. */
 html,
 body {
   width: 100%;
-  max-width: 100%;
+  min-height: 100%;
+}
+body {
   overflow-x: hidden;
 }
-
-body {
-  background-color: #061b38;
-}
-
 #appView {
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
+  min-height: 100svh;
   overflow-x: clip;
 }
-
 #appView main,
-#appView .page,
+#appView .page {
+  min-width: 0;
+  max-width: 100%;
+}
 #appView .map-page,
+#appView .destination-directory-page {
+  overflow-x: hidden;
+}
 #appView .map-layout,
 #appView .map-content,
-#appView .floor-sidebar,
 #appView .building-map-shell,
-#appView #roomGrid,
-#appView .room-details {
+#appView .room-details,
+#appView .directory-results {
   min-width: 0;
   max-width: 100%;
 }
-
-#appView .floor-sidebar #floorList {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
 #appView .building-map-shell {
-  width: 100%;
   overflow: hidden;
 }
-
-#appView #roomGrid.room-grid {
-  width: 100%;
-  max-width: 100%;
-  overflow: hidden;
-}
-
 #appView .floor-diagram {
-  width: 100%;
   max-width: 100%;
-  min-width: 0;
 }
-
-#appView .plan-rooms-row {
-  max-width: calc(100% - 68px);
-  min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* The uploaded image is used only on the authentication screen. */
-#authView.auth-shell {
-  background:
-    linear-gradient(115deg, rgba(3, 20, 53, 0.66), rgba(3, 52, 91, 0.35)),
-    url("../images/Loginbg.png") center center / cover no-repeat;
-}
-
-#authView.auth-shell::before,
-#authView.auth-shell::after {
-  border-color: rgba(165, 229, 255, 0.14);
-}
-
-@media (max-width: 850px) {
+@media (max-width: 560px) {
   #appView .page {
-    width: 100%;
-    padding-left: max(16px, 4vw);
-    padding-right: max(16px, 4vw);
+    padding-left: 4%;
+    padding-right: 4%;
   }
-
-  #appView .map-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    gap: 14px;
-  }
-
-  #appView .floor-sidebar {
-    width: 100%;
-    padding: 12px;
-  }
-
-  #appView .floor-sidebar #floorList {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-
-  #appView .floor-button {
-    flex: 0 0 135px;
-    width: 135px;
-    min-width: 135px;
-  }
-
-  #appView .map-content {
-    width: 100%;
-  }
-
-  #appView .map-page-heading {
-    width: 100%;
+  #appView .map-page-heading,
+  #appView .directory-title-row {
     min-width: 0;
   }
-
   #appView .map-search-box {
     width: 100%;
     max-width: 100%;
   }
-}
-
-@media (max-width: 560px) {
-  #appView .page {
-    padding-left: 14px;
-    padding-right: 14px;
+  #appView .map-search-box input {
+    min-width: 0;
+    width: 100%;
   }
-
+  #appView .floor-sidebar {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  #appView .floor-sidebar #floorList {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+  }
   #appView .building-map-shell {
-    padding: 6px;
-    border-radius: 12px;
+    width: 100%;
   }
-
-  #appView .floor-diagram {
-    padding-left: 4px;
-    padding-right: 4px;
-  }
-
-  #appView .plan-rooms-row,
-  #appView .plan-hallway,
-  #appView .plan-direction,
-  #appView .plan-room-label {
-    margin-left: 30px;
-    margin-right: 30px;
-  }
-
-  #appView .plan-rooms-row {
-    max-width: calc(100% - 60px);
-  }
-
-  #appView .room-details-content {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #authView.auth-shell {
-    min-height: 100svh;
-    padding: 34px 16px;
-    background-position: center center;
+  #appView #roomGrid {
+    min-width: 0;
   }
 }

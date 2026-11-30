@@ -101,6 +101,7 @@ function go(page) {
   $$('.nav-link[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
   $('#mainNav').classList.remove('open');
   if(page==='map') loadMap();
+  if(page==='campus') resetCampusSimulation();
   if(page==='report') loadReports();
   if(page==='directory') renderDirectoryPage();
   if(page==='home' && currentUser?.role==='admin') loadAdminReports();
@@ -615,26 +616,18 @@ function destinationCategory(room){
 }
 function destinationIcon(category){return category==='Laboratories'?'♧':category==='Offices'?'▤':category==='Facilities'?'♙':'▣';}
 function getDirectoryRooms(){
-  // Directory-only exclusions. These do NOT affect getVisibleDestinationRooms()
-  // or the clickable markers rendered on the building floor plans.
-  let list = getVisibleDestinationRooms().filter(room => {
-    const floor = Number(room.floor_number);
-    const name = normaliseRoomValue(room.room_name);
-
-    // Hide Faculty Office from View All Destinations on the 3rd floor only.
-    if (floor === 3 && name.includes('facultyoffice')) return false;
-
-    // Hide the 4th-floor men's and women's toilets from the directory only.
-    // Their records and floor-plan markers remain available on the building map.
-    if (floor === 4 && (
-      name.includes('menstoilet') ||
-      name.includes('womenstoilet') ||
-      name.includes('mensrestroom') ||
-      name.includes('womensrestroom')
-    )) return false;
-
-    return true;
-  });
+  let list = getVisibleDestinationRooms();
+  // These exclusions apply ONLY to the View All Destinations directory.
+  // The original room collection and building-map floor plans remain unchanged.
+  if(directoryMode==='all'){
+    list = list.filter(room=>{
+      const floor = Number(room.floor_number);
+      const name = normaliseRoomValue(room.room_name);
+      if(floor===3 && name.includes('facultyoffice')) return false;
+      if(floor===4 && (name.includes('menstoilet') || name.includes('womenstoilet'))) return false;
+      return true;
+    });
+  }
   if(directoryMode==='laboratories') list=list.filter(r=>destinationCategory(r)==='Laboratories');
   if(directoryMode==='offices') list=list.filter(r=>destinationCategory(r)==='Offices' && ([1,2].includes(Number(r.floor_number))) && (Number(r.floor_number)!==1 || /orgs/i.test(r.room_name||'')));
   if(directoryCategory!=='All') list=list.filter(r=>destinationCategory(r)===directoryCategory);
@@ -674,6 +667,116 @@ function renderDirectoryPage(){
 }
 $('#directorySearch').addEventListener('input',renderDirectoryPage);
 $$('.directory-filter').forEach(button=>button.addEventListener('click',()=>{directoryCategory=button.dataset.category;$$('.directory-filter').forEach(x=>x.classList.toggle('active',x===button));renderDirectoryPage();}));
+
+// =========================================
+// CAMPUS 2D ROUTE SIMULATION
+// Routes are traced from the campus sketch supplied by the user.
+// This is a visual practice simulation, not live GPS navigation.
+// =========================================
+let campusSelectedRoute = null;
+let campusAnimationFrame = null;
+let campusAnimationStartedAt = 0;
+const CAMPUS_SIMULATION_DURATION = 10500;
+const CAMPUS_ROUTE_DETAILS = {
+  left: {
+    title: 'Left Route',
+    description: 'From Gate 1, follow the lower walkway toward the left side. Turn upward along the left-side path, take the diagonal connector toward the central upper path, then continue toward CICS.',
+    steps: [
+      'Begin at Gate 1 and follow the lower walkway toward the left.',
+      'Turn upward and follow the left-side walkway.',
+      'Take the diagonal connector toward the central path.',
+      'Continue upward, then follow the upper walkway toward CICS.'
+    ],
+    pathId: 'campusRouteLeft'
+  },
+  right: {
+    title: 'Right Route',
+    description: 'From Gate 1, follow the right-side walkway upward. Take the diagonal connector toward the central path, continue upward, then follow the upper walkway toward CICS.',
+    steps: [
+      'Begin at Gate 1 and follow the right-side walkway upward.',
+      'At the connector, turn diagonally toward the central path.',
+      'Continue upward along the central walkway.',
+      'Follow the upper walkway toward CICS.'
+    ],
+    pathId: 'campusRouteRight'
+  }
+};
+function stopCampusAnimation(){
+  if(campusAnimationFrame) cancelAnimationFrame(campusAnimationFrame);
+  campusAnimationFrame=null;
+}
+function setCampusWalker(path, progress){
+  const walker=$('#campusWalker');
+  if(!walker || !path) return;
+  const point=path.getPointAtLength(path.getTotalLength()*progress);
+  walker.setAttribute('transform',`translate(${point.x} ${point.y})`);
+}
+function resetCampusSimulation(){
+  stopCampusAnimation();
+  campusSelectedRoute=null;
+  const walker=$('#campusWalker');
+  if(walker) walker.setAttribute('transform','translate(640 708)');
+  $$('.campus-route-button').forEach(button=>button.classList.remove('selected'));
+  $$('.campus-route-path').forEach(path=>path.classList.remove('active'));
+  const heading=$('#campusRouteHeading');
+  if(!heading) return;
+  heading.textContent='Choose a route to begin';
+  $('#campusRouteStatus').textContent='Waiting at Gate 1';
+  $('#campusRouteDescription').textContent='Select Left Route or Right Route. Findr will animate the walking path toward CICS.';
+  $('#campusRouteSteps').innerHTML='<li>Start at Gate 1.</li><li>Choose one of the two marked campus routes.</li><li>Follow the path to the CICS Building.</li>';
+  $('#campusStartSimulation').disabled=true;
+  $('#campusStartSimulation').textContent='▶ Start simulation';
+  $('#campusOpenBuilding').disabled=true;
+}
+function selectCampusRoute(routeKey){
+  stopCampusAnimation();
+  const route=CAMPUS_ROUTE_DETAILS[routeKey];
+  if(!route) return;
+  campusSelectedRoute=routeKey;
+  $$('.campus-route-button').forEach(button=>button.classList.toggle('selected',button.dataset.campusRoute===routeKey));
+  $$('.campus-route-path').forEach(path=>path.classList.toggle('active',path.id===route.pathId));
+  const path=$(`#${route.pathId}`);
+  setCampusWalker(path,0);
+  $('#campusRouteHeading').textContent=route.title;
+  $('#campusRouteStatus').textContent='Route selected · Ready';
+  $('#campusRouteDescription').textContent=route.description;
+  $('#campusRouteSteps').innerHTML=route.steps.map(step=>`<li>${escapeHtml(step)}</li>`).join('');
+  $('#campusStartSimulation').disabled=false;
+  $('#campusStartSimulation').textContent='▶ Start simulation';
+  $('#campusOpenBuilding').disabled=true;
+}
+function animateCampusRoute(timestamp){
+  const route=CAMPUS_ROUTE_DETAILS[campusSelectedRoute];
+  const path=route && $(`#${route.pathId}`);
+  if(!path) return;
+  if(!campusAnimationStartedAt) campusAnimationStartedAt=timestamp;
+  const progress=Math.min((timestamp-campusAnimationStartedAt)/CAMPUS_SIMULATION_DURATION,1);
+  // Ease the movement slightly while preserving the drawn route geometry.
+  const eased=progress<0.5?2*progress*progress:1-Math.pow(-2*progress+2,2)/2;
+  setCampusWalker(path,eased);
+  if(progress<1){
+    campusAnimationFrame=requestAnimationFrame(animateCampusRoute);
+  }else{
+    campusAnimationFrame=null;
+    $('#campusRouteStatus').textContent='Arrived at CICS';
+    $('#campusRouteDescription').textContent='You reached the CICS Building! Continue to the indoor map to choose a specific room, laboratory, office, or facility.';
+    $('#campusOpenBuilding').disabled=false;
+    $('#campusStartSimulation').textContent='↻ Replay route';
+  }
+}
+$$('[data-campus-route]').forEach(button=>button.addEventListener('click',()=>selectCampusRoute(button.dataset.campusRoute)));
+$('#campusStartSimulation')?.addEventListener('click',()=>{
+  if(!campusSelectedRoute) return;
+  const path=$(`#${CAMPUS_ROUTE_DETAILS[campusSelectedRoute].pathId}`);
+  stopCampusAnimation();
+  campusAnimationStartedAt=0;
+  setCampusWalker(path,0);
+  $('#campusRouteStatus').textContent='Walking to CICS…';
+  $('#campusRouteDescription').textContent='Follow the animated person along the selected route. The simulation will stop when the character reaches CICS.';
+  $('#campusOpenBuilding').disabled=true;
+  campusAnimationFrame=requestAnimationFrame(animateCampusRoute);
+});
+$('#campusResetSimulation')?.addEventListener('click',resetCampusSimulation);
 
 $('#reportForm').addEventListener('submit',async e=>{
   e.preventDefault();const form=new FormData(e.target);
