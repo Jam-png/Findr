@@ -1,196 +1,256 @@
-  <!DOCTYPE html>
-  <html lang="en">
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Findr | CICS Building Guide</title>
     <link rel="icon" type="image/png" href="/FindrFavicon.png">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
     <div id="authView" class="auth-shell">
       <main class="auth-panel">
         <div class="auth-intro">
-          <a class="brand" href="#">
-            <span class="brand-mark">⌖</span>
-            <span>Findr<small>CICS BUILDING GUIDE</small></span>
-          </a>
-          <small class="eyebrow">BATANGAS STATE UNIVERSITY · CICS</small>
-          <h1>Your campus,<br>easier to navigate.</h1>
-          <p>Find rooms, explore every floor, and report building concerns through one secure university platform.</p>
+          <a class="brand" href="#"
+            ><span class="brand-mark">⌖</span
+            ><span>Findr<small>CICS BUILDING GUIDE</small></span></a
+          ><small class="eyebrow">BATANGAS STATE UNIVERSITY · CICS</small>
+          <h1>Your campus,<br />easier to navigate.</h1>
+          <p>
+            Find rooms, explore every floor, and report building concerns
+            through one secure university platform.
+          </p>
         </div>
-
         <section id="loginPanel" class="auth-card-wrap">
           <small class="eyebrow">WELCOME BACK</small>
           <h2 id="loginHeading">Student Login</h2>
-          <p class="muted">Use your registered student username or email address.</p>
-
+          <p class="muted">
+            Use your registered student username or email address.
+          </p>
           <div class="tabs">
-            <button class="tab active" data-role="student">Student Login</button>
-            <button class="tab" data-role="admin">Admin Login</button>
+            <button class="tab active" data-role="student">Student Login</button
+            ><button class="tab" data-role="admin">Admin Login</button>
           </div>
-
           <form id="loginForm" class="card form-card">
-            <label>
-              Username or email
-              <input name="identifier" required placeholder="Enter your email or username">
-            </label>
-
-            <label>
-              Password
+            <label
+              >Username or email<input
+                name="identifier"
+                required
+                placeholder="Enter your email or username"
+            /></label>
+            <label
+              >Password
               <div class="password-wrap">
-                <input name="password" type="password" required minlength="8" placeholder="At least 8 characters">
-                <button type="button" class="show-password" aria-label="Show password" aria-pressed="false">
+                <input
+                  name="password"
+                  type="password"
+                  required
+                  minlength="8"
+                  placeholder="At least 8 characters"
+                /><button
+                  type="button"
+                  class="show-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-                    <circle cx="12" cy="12" r="3"/>
+                    <path
+                      d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
+                    />
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
-                </button>
-              </div>
-            </label>
-
+                </button></div
+            ></label>
             <div class="right">
               <a href="#" id="forgotLink">Forgot Password?</a>
             </div>
-
-            <button class="btn primary full" type="submit">Login as Student</button>
-            <p id="loginMessage" class="message" aria-live="polite"></p>
+            <button class="btn primary full" type="submit">
+              Login as Student
+            </button>
+            <p id="loginMessage" class="message"></p>
           </form>
-
           <p class="center muted">
             New student or staff?
             <a href="#" id="showRegister">Create an account</a>
           </p>
         </section>
-
         <section id="registerPanel" class="auth-card-wrap hidden">
           <small class="eyebrow">JOIN THE CICS COMMUNITY</small>
           <h2>Create your account</h2>
-          <p class="muted">Create an account to use CICS navigation and reporting.</p>
-
+          <p class="muted">
+            Create an account to use CICS navigation and reporting.
+          </p>
           <form id="registerForm" class="card form-card">
             <div class="two-col">
-              <label>
-                Full name
-                <input name="full_name" required placeholder="Your full name">
-              </label>
-              <label>
-                Username
-                <input name="username" required placeholder="Choose username">
-              </label>
+              <label
+                >Full name<input
+                  name="full_name"
+                  required
+                  placeholder="Your full name" /></label
+              ><label
+                >Username<input
+                  name="username"
+                  required
+                  placeholder="Choose username"
+              /></label>
             </div>
-
-            <label>
-              Email address
-              <input name="email" type="email" required placeholder="you@example.com">
-            </label>
-
+            <label
+              >Email address<input
+                name="email"
+                type="email"
+                required
+                placeholder="you@example.com"
+            /></label>
             <div class="two-col">
-              <label>
-                Password
+              <label
+                >Password
                 <div class="password-wrap">
-                  <input name="password" type="password" minlength="8" required placeholder="At least 8 characters">
-                  <button type="button" class="show-password" aria-label="Show password" aria-pressed="false">
+                  <input
+                    name="password"
+                    type="password"
+                    minlength="8"
+                    required
+                    placeholder="At least 8 characters"
+                  /><button
+                    type="button"
+                    class="show-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-                      <circle cx="12" cy="12" r="3"/>
+                      <path
+                        d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
+                      />
+                      <circle cx="12" cy="12" r="3" />
                     </svg>
-                  </button>
-                </div>
-              </label>
-
-              <label>
-                Confirm password
+                  </button></div></label
+              ><label
+                >Confirm password
                 <div class="password-wrap">
-                  <input name="confirm_password" type="password" required placeholder="Repeat password">
-                  <button type="button" class="show-password" aria-label="Show password" aria-pressed="false">
+                  <input
+                    name="confirm_password"
+                    type="password"
+                    required
+                    placeholder="Repeat password"
+                  /><button
+                    type="button"
+                    class="show-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M2 12s3.6-7 10-7 10 7 10 7S2 12 2 12Z"/>
-                      <circle cx="12" cy="12" r="3"/>
+                      <path
+                        d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
+                      />
+                      <circle cx="12" cy="12" r="3" />
                     </svg>
-                  </button>
-                </div>
-              </label>
+                  </button></div
+              ></label>
             </div>
-
-            <label>
-              Account type
-              <select name="role" id="registerRole">
+            <label
+              >Account type<select name="role" id="registerRole">
                 <option value="student">Student</option>
                 <option value="admin">Administrator</option>
-              </select>
-            </label>
-
-            <label id="adminCodeWrap" class="hidden">
-              Admin registration code
-              <input name="admin_code" placeholder="Enter authorized code">
-            </label>
-
-            <button class="btn primary full" type="submit">Create Account</button>
-            <p id="registerMessage" class="message" aria-live="polite"></p>
+              </select></label
+            >
+            <label id="adminCodeWrap" class="hidden"
+              >Admin registration code<input
+                name="admin_code"
+                placeholder="Enter authorized code"
+            /></label>
+            <button class="btn primary full" type="submit">
+              Create Account
+            </button>
+            <p id="registerMessage" class="message"></p>
           </form>
-
           <p class="center muted">
             Already have an account?
             <a href="#" id="showLogin">Student login</a>
           </p>
         </section>
-
         <section id="forgotPanel" class="auth-card-wrap hidden">
           <small class="eyebrow">ACCOUNT RECOVERY</small>
           <h2>Reset your password</h2>
-          <p class="muted">Enter the email address linked to your Findr account. We will send you a secure password-reset link.</p>
-
+          <p class="muted">
+            Enter the email address linked to your Findr account. We will send
+            you a secure password-reset link.
+          </p>
           <form id="forgotForm" class="card form-card">
-            <label>
-              Registered email address
-              <input name="email" type="email" required autocomplete="email" placeholder="Enter your registered email">
-            </label>
-
-            <button class="btn primary full" type="submit">Send reset link</button>
+            <label
+              >Registered email address<input
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="Enter your registered email"
+            /></label>
+            <button class="btn primary full" type="submit">
+              Send reset link
+            </button>
             <p id="forgotMessage" class="message" aria-live="polite"></p>
-            <p class="muted form-note">If you do not see the email, check your spam or junk folder.</p>
+            <p class="muted form-note">
+              If you do not see the email, check your spam or junk folder.
+            </p>
           </form>
-
           <p class="center muted">
             Remembered your password?
             <a href="#" id="backToLogin">Back to login</a>
           </p>
         </section>
-
         <section id="resetPanel" class="auth-card-wrap hidden">
           <small class="eyebrow">SECURE ACCOUNT UPDATE</small>
           <h2>Choose a new password</h2>
           <p class="muted">Enter a new password for your Findr account.</p>
-
           <form id="resetForm" class="card form-card">
-            <label>
-              New password
+            <label
+              >New password
               <div class="password-wrap">
-                <input name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
-                <button type="button" class="show-password" aria-label="Show password" aria-pressed="false">
+                <input
+                  name="password"
+                  type="password"
+                  minlength="8"
+                  required
+                  autocomplete="new-password"
+                  placeholder="At least 8 characters"
+                /><button
+                  type="button"
+                  class="show-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
-                    <circle cx="12" cy="12" r="3"/>
+                    <path
+                      d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
+                    />
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
-                </button>
-              </div>
-            </label>
-
-            <label>
-              Confirm new password
+                </button></div
+            ></label>
+            <label
+              >Confirm new password
               <div class="password-wrap">
-                <input name="confirm_password" type="password" minlength="8" required autocomplete="new-password" placeholder="Enter your new password again">
-                <button type="button" class="show-password" aria-label="Show password" aria-pressed="false">
+                <input
+                  name="confirm_password"
+                  type="password"
+                  minlength="8"
+                  required
+                  autocomplete="new-password"
+                  placeholder="Enter your new password again"
+                /><button
+                  type="button"
+                  class="show-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7S2 12 2 12Z"/>
-                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
-                </button>
-              </div>
-            </label>
-
-            <button class="btn primary full" type="submit">Update password</button>
+                </button></div
+            ></label>
+            <button class="btn primary full" type="submit">
+              Update password
+            </button>
             <p id="resetMessage" class="message" aria-live="polite"></p>
           </form>
         </section>
@@ -199,23 +259,32 @@
 
     <div id="appView" class="hidden">
       <header class="topbar">
-        <a class="brand" href="#" data-page="home">
-          <span class="brand-mark">⌖</span>
-          <span>Findr<small>CICS BUILDING GUIDE</small></span>
-        </a>
-
+        <a class="brand" href="#" data-page="home"
+          ><span class="brand-mark">⌖</span
+          ><span>Findr<small>CICS BUILDING GUIDE</small></span></a
+        >
         <button class="mobile-menu" id="menuToggle">☰</button>
-
         <nav id="mainNav">
           <button data-page="home" class="nav-link active">Home</button>
           <button data-page="map" class="nav-link">Building Map</button>
-          <button data-page="campus" class="nav-link">Campus Route</button>
-          <button data-page="home" id="adminDashboardNav" class="nav-link admin-only-nav hidden">Admin Dashboard</button>
+          <button
+            data-page="home"
+            id="adminDashboardNav"
+            class="nav-link admin-only-nav hidden"
+          >
+            Admin Dashboard
+          </button>
           <button data-page="report" class="nav-link">Report a Problem</button>
           <button data-page="about" class="nav-link">About</button>
-          <button id="logoutBtn" class="nav-link logout">Logout</button>
+          <button
+            id="themeToggle"
+            class="nav-link theme-toggle"
+            type="button"
+            aria-label="Switch to light mode"
+          >
+            ☀ Light mode</button
+          ><button id="logoutBtn" class="nav-link logout">Logout</button>
         </nav>
-
         <span id="userBadge" class="user-badge"></span>
       </header>
 
@@ -224,162 +293,135 @@
           <div class="hero">
             <div class="hero-copy">
               <small class="eyebrow">CICS BUILDING GUIDE</small>
-              <h1>Find Your Way<br>Around CICS.</h1>
-              <p>Navigate rooms, laboratories, and offices with confidence. Findr puts the entire CICS Building at your fingertips.</p>
-
+              <h1>Find Your Way<br />Around CICS.</h1>
+              <p>
+                Navigate rooms, laboratories, and offices with confidence. Findr
+                puts the entire CICS Building at your fingertips.
+              </p>
               <div class="search-row">
-                <input id="homeSearch" placeholder="⌕  Search room, laboratory, or office...">
-                <button class="btn primary" id="homeSearchBtn">Explore Building Map →</button>
+                <input
+                  id="homeSearch"
+                  placeholder="⌕  Search room, laboratory, or office..."
+                /><button class="btn primary" id="homeSearchBtn">
+                  Explore Building Map →
+                </button>
               </div>
-
-              <button class="text-button" data-page="directory">View all destinations →</button>
+              <button class="text-button" data-page="directory">
+                View all destinations →
+              </button>
             </div>
-
             <div class="hero-preview">
               <div class="preview-top">
-                <span>▦</span>
-                <b>CICS Building</b>
-                <span class="status">● DIRECTORY</span>
+                <span>▦</span><b>CICS Building</b
+                ><span class="status">● DIRECTORY</span>
               </div>
               <div class="mini-grid">
-                <span>Room 101</span>
-                <span>Room 102</span>
-                <span class="selected">Room 103</span>
-                <span>Room 104</span>
-                <span>Room 105</span>
-                <span>Lab 1</span>
+                <span>Room 101</span><span>Room 102</span
+                ><span class="selected">Room 103</span><span>Room 104</span
+                ><span>Room 105</span><span>Lab 1</span>
               </div>
               <div class="preview-note">⌖ CICS Student Services</div>
             </div>
           </div>
-
-          
           <section class="quick-section">
             <div class="section-heading">
               <small class="eyebrow">QUICK ACCESS</small>
-              <h2>Oh, eto. Rules at Report</h2>
-              <p class="muted">
-                Room rules para hindi ka masita. I-report ang problema (ano bang problema sa akin?).
-              </p>
+              <h2>Where would you like to go?</h2>
             </div>
-
             <div class="quick-grid">
               <button class="quick-card" data-page="rules">
-                <span class="quick-icon blue">▣</span>
-                <b>Room Rules</b>
-                <small>Read the guidelines for using CICS rooms</small>
+                <span class="quick-icon blue">▣</span><b>Room Rules</b
+                ><small>Read the guidelines for using CICS rooms</small>
               </button>
-
+              <button class="quick-card" data-quick-mode="laboratories">
+                <span class="quick-icon green">♧</span><b>View Laboratories</b
+                ><small>Explore laboratory destinations</small>
+              </button>
+              <button class="quick-card" data-quick-mode="offices">
+                <span class="quick-icon purple">▤</span><b>Locate Offices</b
+                ><small>Find offices on the 1st and 2nd floors</small>
+              </button>
               <button class="quick-card" data-page="report">
-                <span class="quick-icon orange">△</span>
-                <b>Report a Problem</b>
-                <small>Tell us about an issue</small>
+                <span class="quick-icon orange">△</span><b>Report a Problem</b
+                ><small>Tell us about an issue</small>
               </button>
             </div>
           </section>
-
-
           <section id="adminIntegrationPanel" class="quick-section hidden">
             <div class="section-heading">
               <small class="eyebrow">SYSTEM INTEGRATION</small>
               <h2>Connected services</h2>
-              <p class="muted">Live status of Findr's connected systems and services.</p>
+              <p class="muted">
+                Live status of Findr's connected systems and services.
+              </p>
             </div>
             <div id="integrationStatus" class="feature-grid">
-              <article><b>Checking services…</b><p>Please wait.</p></article>
+              <article>
+                <b>Checking services…</b>
+                <p>Please wait.</p>
+              </article>
             </div>
           </section>
-
-          <!-- NEW: Administrator report calendar -->
-          <section id="adminReportCalendarPanel" class="quick-section admin-calendar-section hidden">
-            <div class="section-heading admin-section-heading">
-              <div>
-                <small class="eyebrow">REPORT ACTIVITY</small>
-                <h2>Report submission calendar</h2>
-                <p class="muted">Select a date to review reports submitted on that day (Philippine time).</p>
-              </div>
-              <button class="btn outline" id="adminCalendarRefresh" type="button">↻ Refresh calendar</button>
-            </div>
-
-            <div class="admin-calendar-card">
-              <div class="admin-calendar-header">
-                <button class="btn outline" id="adminCalendarPrev" type="button" aria-label="Previous month">‹</button>
-                <h3 id="adminCalendarMonth">Month Year</h3>
-                <button class="btn outline" id="adminCalendarNext" type="button" aria-label="Next month">›</button>
-              </div>
-
-              <div class="admin-calendar-weekdays" aria-hidden="true">
-                <span>Mon</span>
-                <span>Tue</span>
-                <span>Wed</span>
-                <span>Thu</span>
-                <span>Fri</span>
-                <span>Sat</span>
-                <span>Sun</span>
-              </div>
-
-              <div id="adminCalendarGrid" class="admin-calendar-grid">
-                <p class="muted">Loading report dates…</p>
-              </div>
-
-              <div class="admin-calendar-legend">
-                <span><i></i> Reports submitted</span>
-                <small id="adminCalendarMonthCount">0 reports this month</small>
-              </div>
-            </div>
-
-            <div id="adminCalendarDayReports" class="admin-calendar-day-reports" aria-live="polite">
-              <p class="muted">Choose a date with a report count to view its submissions.</p>
-            </div>
-          </section>
-
-          <!-- Existing administrator report management is preserved -->
-          <section id="adminReportsPanel" class="quick-section admin-reports-section hidden">
+          <section
+            id="adminReportsPanel"
+            class="quick-section admin-reports-section hidden"
+          >
             <div class="section-heading admin-section-heading">
               <div>
                 <small class="eyebrow">ADMINISTRATION</small>
                 <h2>Submitted problem reports</h2>
-                <p class="muted">Review reports submitted by students, check their details, and update their status.</p>
+                <p class="muted">
+                  Review reports submitted by students, check their details, and
+                  update their status.
+                </p>
               </div>
-              <button class="btn outline" id="adminReportRefresh" type="button">↻ Refresh reports</button>
+              <button class="btn outline" id="adminReportRefresh" type="button">
+                ↻ Refresh reports
+              </button>
             </div>
-
-            <!-- Admin Report Calendar -->
-            <div class="admin-calendar-panel">
-              <div class="admin-calendar-header">
+            <div id="adminReportSummary" class="admin-report-summary"></div>
+            <section class="admin-calendar-card" aria-label="Report calendar">
+              <div class="calendar-heading">
                 <div>
                   <small class="eyebrow">REPORT ACTIVITY</small>
-                  <h2>Report Calendar</h2>
-                  <p>View submitted reports by date.</p>
+                  <h3 id="reportCalendarMonth">Report calendar</h3>
                 </div>
-
-                <div class="admin-calendar-controls">
-                  <button type="button" id="adminCalendarPrev" aria-label="Previous month">‹</button>
-                  <button type="button" id="adminCalendarNext" aria-label="Next month">›</button>
-                  <button type="button" id="adminCalendarRefresh">↻ Refresh</button>
-                </div>
-              </div>
-
-              <div class="admin-calendar-month-row">
-                <span id="adminCalendarMonth"></span>
-                <span id="adminCalendarMonthCount"></span>
-              </div>
-
-              <div id="adminCalendarGrid" class="admin-calendar-grid"></div>
-
-              <div id="adminCalendarDayReports">
-                <div class="directory-empty">
-                  <b>Select a date</b>
-                  <p>Choose a day on the calendar to view its submitted reports.</p>
+                <div class="calendar-controls">
+                  <button
+                    type="button"
+                    id="calendarPrev"
+                    aria-label="Previous month"
+                  >
+                    ‹</button
+                  ><button type="button" id="calendarToday">Today</button
+                  ><button
+                    type="button"
+                    id="calendarNext"
+                    aria-label="Next month"
+                  >
+                    ›
+                  </button>
                 </div>
               </div>
-            </div>
-
-            <div id="adminReportSummary" class="admin-report-summary"></div>
-
+              <div class="calendar-weekdays">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span
+                ><span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div id="reportCalendarGrid" class="calendar-grid"></div>
+              <div
+                id="calendarDayReports"
+                class="calendar-day-reports"
+                aria-live="polite"
+              >
+                <p class="muted">Select a date to view submitted reports.</p>
+              </div>
+            </section>
             <div class="admin-report-toolbar">
-              <span class="muted">Report inbox</span>
-              <select id="adminReportFilter" aria-label="Filter reports by status">
+              <span class="muted">Report inbox</span
+              ><select
+                id="adminReportFilter"
+                aria-label="Filter reports by status"
+              >
                 <option value="All">All reports</option>
                 <option>Submitted</option>
                 <option>Under Review</option>
@@ -388,19 +430,18 @@
                 <option>Rejected</option>
               </select>
             </div>
-
             <div id="adminReportsList" class="admin-reports-list">
               <p class="muted">Loading reports…</p>
             </div>
           </section>
-
           <section class="cta">
             <div>
               <small>READY TO EXPLORE?</small>
               <h2>Start finding your way around CICS.</h2>
             </div>
-            <button class="btn outline" data-page="campus">Find CICS from Gate 1 →</button>
-            <button class="btn white" data-page="map">Open Building Map →</button>
+            <button class="btn white" data-page="map">
+              Open Building Map →
+            </button>
           </section>
         </section>
 
@@ -409,115 +450,193 @@
             <div>
               <small class="eyebrow">CICS BUILDING GUIDE</small>
               <h1>Room Rules</h1>
-              <p class="muted">Guidelines for using classrooms, laboratories, offices, and shared spaces.</p>
+              <p class="muted">
+                Guidelines for using classrooms, laboratories, offices, and
+                shared spaces.
+              </p>
             </div>
-            <button class="btn outline" data-page="home" type="button">← Back to Home</button>
+            <button class="btn outline" data-page="home" type="button">
+              ← Back to Home
+            </button>
           </div>
-
-          <div class="rules-empty-state">
-            <span class="rules-empty-icon">▣</span>
-            <h2>Room rules will appear here</h2>
-            <p>The official room rules have not been added yet. This page is ready for the guidelines you will provide.</p>
+          <div class="rules-tabs" role="tablist" aria-label="Building rules">
+            <button
+              class="rules-tab active"
+              type="button"
+              data-rules-tab="room"
+              role="tab"
+              aria-selected="true"
+            >
+              Room Rules</button
+            ><button
+              class="rules-tab"
+              type="button"
+              data-rules-tab="toilet"
+              role="tab"
+              aria-selected="false"
+            >
+              Toilet Rules
+            </button>
+          </div>
+          <div id="roomRulesPanel" class="rules-panel" role="tabpanel">
+            <article class="important-notice">
+              <span>⚠ IMPORTANT NOTICE</span>
+              <h2>
+                Laboratory and Classroom access is prohibited without instructor
+                supervision.
+              </h2>
+            </article>
+            <ol class="rules-list">
+              <li>
+                Before entering a classroom, look and knock to check whether
+                there are students or professors inside.
+              </li>
+              <li>
+                Before leaving a classroom, make sure to leave it clean and free
+                from trash.
+              </li>
+              <li>
+                Before approaching higher-ups, knock three times first. Open the
+                door, state your name, year level, program, and block, then
+                clearly state your purpose.
+              </li>
+            </ol>
+          </div>
+          <div id="toiletRulesPanel" class="rules-panel hidden" role="tabpanel">
+            <div class="toilet-rules-grid">
+              <article class="toilet-rule-card dos">
+                <h2>✓ DO's</h2>
+                <ol>
+                  <li>Keep the comfort room clean for the next user.</li>
+                  <li>
+                    Limit your time in the comfort room, especially during busy
+                    hours, to accommodate other members.
+                  </li>
+                  <li>
+                    Use the designated waste bins for paper towels, tissues, and
+                    other waste.
+                  </li>
+                  <li>
+                    Wash and sanitize your hands before and after using the
+                    comfort room.
+                  </li>
+                  <li>
+                    Report any maintenance issues, such as leaks or broken
+                    fixtures, to staff promptly.
+                  </li>
+                  <li>
+                    Ensure that the faucets, soap dispensers, and toilets are
+                    properly turned off after use.
+                  </li>
+                  <li>Respect other members' privacy and personal space.</li>
+                </ol>
+              </article>
+              <article class="toilet-rule-card donts">
+                <h2>✕ DON'Ts</h2>
+                <ol>
+                  <li>
+                    Don't use the comfort room as a dressing room if a separate
+                    locker room or changing area is available.
+                  </li>
+                  <li>
+                    Don't leave personal belongings, such as towels, toiletries,
+                    or clothes, behind in the comfort room.
+                  </li>
+                  <li>
+                    Don't take photos, record videos, or use any electronic
+                    devices within the comfort room for privacy reasons.
+                  </li>
+                  <li>
+                    Don't linger in the comfort room for phone calls or other
+                    activities unrelated to its intended purpose.
+                  </li>
+                  <li>
+                    Don't misuse the facilities by flushing items like wipes,
+                    sanitary products, or paper towels, as this may cause
+                    plumbing issues.
+                  </li>
+                  <li>
+                    Don't block access to the comfort room or locker area by
+                    placing bags or equipment outside.
+                  </li>
+                  <li>
+                    Don't enter the comfort room with muddy shoes, gym bags, or
+                    equipment to keep the area clean.
+                  </li>
+                </ol>
+              </article>
+            </div>
           </div>
         </section>
 
-        <section id="directoryPage" class="page hidden destination-directory-page">
+        <section
+          id="directoryPage"
+          class="page hidden destination-directory-page"
+        >
           <div class="directory-title-row">
             <div>
               <small class="eyebrow">QUICK ACCESS DIRECTORY</small>
               <h1 id="directoryHeading">Where do you need to go?</h1>
-              <p id="directorySubtitle" class="muted">Search destinations across the CICS Building.</p>
+              <p id="directorySubtitle" class="muted">
+                Search destinations across the CICS Building.
+              </p>
             </div>
-            <button class="btn outline" data-page="home" type="button">← Back to Home</button>
+            <button class="btn outline" data-page="home" type="button">
+              ← Back to Home
+            </button>
           </div>
-
           <div class="directory-search">
-            <span>⌕</span>
-            <input id="directorySearch" type="search" placeholder="Search room, laboratory, or office..." aria-label="Search destinations">
+            <span>⌕</span
+            ><input
+              id="directorySearch"
+              type="search"
+              placeholder="Search room, laboratory, or office..."
+              aria-label="Search destinations"
+            />
           </div>
-
-          <div id="directoryFilters" class="directory-filters" aria-label="Destination categories">
-            <button type="button" class="directory-filter active" data-category="All">All</button>
-            <button type="button" class="directory-filter" data-category="Classrooms">Classrooms</button>
-            <button type="button" class="directory-filter" data-category="Laboratories">Laboratories</button>
-            <button type="button" class="directory-filter" data-category="Offices">Offices</button>
-            <button type="button" class="directory-filter" data-category="Facilities">Facilities</button>
+          <div
+            id="directoryFilters"
+            class="directory-filters"
+            aria-label="Destination categories"
+          >
+            <button
+              type="button"
+              class="directory-filter active"
+              data-category="All"
+            >
+              All</button
+            ><button
+              type="button"
+              class="directory-filter"
+              data-category="Classrooms"
+            >
+              Classrooms</button
+            ><button
+              type="button"
+              class="directory-filter"
+              data-category="Laboratories"
+            >
+              Laboratories</button
+            ><button
+              type="button"
+              class="directory-filter"
+              data-category="Offices"
+            >
+              Offices</button
+            ><button
+              type="button"
+              class="directory-filter"
+              data-category="Facilities"
+            >
+              Facilities
+            </button>
           </div>
-
           <div class="directory-results-heading">
-            <b id="directoryResultsLabel">All destinations</b>
-            <span id="directoryCount">0 results</span>
+            <b id="directoryResultsLabel">All destinations</b
+            ><span id="directoryCount">0 results</span>
           </div>
-
           <div id="directoryResults" class="directory-results">
             <p class="muted">Loading destinations…</p>
-          </div>
-        </section>
-
-        <section id="campusPage" class="page hidden campus-page">
-          <div class="directory-title-row campus-title-row">
-            <div>
-              <small class="eyebrow">BATANGAS STATE UNIVERSITY · ALANGILAN CAMPUS</small>
-              <h1>Find Your Way to CICS</h1>
-              <p class="muted">Start at Gate 1, choose one of the two walking routes, and follow the 2D campus guide to the CICS Building.</p>
-            </div>
-            <button class="btn outline" data-page="home" type="button">← Back to Home</button>
-          </div>
-
-          <div class="campus-intro-strip">
-            <span class="campus-start-dot"></span>
-            <div><b>Starting point: Gate 1</b><small>Destination: CICS Building · 2D route simulation</small></div>
-          </div>
-
-          <div class="campus-map-card">
-            <div class="campus-map-heading"><div><small class="eyebrow">CAMPUS OVERVIEW</small><h2>Gate 1 to CICS</h2></div><span class="campus-map-tag">CICS highlighted</span></div>
-            <div class="campus-map-scroll">
-              <svg id="campusMapSvg" class="campus-map-svg" viewBox="0 0 1000 760" role="img" aria-labelledby="campusMapTitle campusMapDesc">
-                <title id="campusMapTitle">2D map from Gate 1 to the CICS Building</title>
-                <desc id="campusMapDesc">A schematic campus map based on the user's drawing. Two separate walking routes begin at Gate 1 and connect to the CICS Building. CICS is the only highlighted campus building.</desc>
-                <defs>
-                  <pattern id="campusGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#d9e5ef" stroke-width="1"/></pattern>
-                  <filter id="cicsGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-                </defs>
-                <rect x="8" y="8" width="984" height="744" rx="18" class="campus-map-ground"/>
-                <rect x="8" y="8" width="984" height="744" rx="18" fill="url(#campusGrid)" opacity=".7"/>
-
-                <!-- Campus landmarks: intentionally neutral; CICS is the only highlighted building. -->
-                <g class="campus-landmark"><rect x="430" y="28" width="290" height="76" rx="8"/><rect x="548" y="42" width="64" height="42" rx="4"/><text x="580" y="68" text-anchor="middle">RGR</text></g>
-                <g class="campus-landmark"><rect x="520" y="145" width="220" height="78" rx="8"/><rect x="545" y="160" width="165" height="48" rx="4"/><text x="627" y="189" text-anchor="middle">Student Lounge</text></g>
-                <g class="campus-landmark cics-landmark" filter="url(#cicsGlow)"><rect x="765" y="100" width="70" height="160" rx="8"/><rect x="770" y="166" width="60" height="52" rx="3"/><text x="800" y="197" text-anchor="middle">CICS</text><text x="800" y="302" text-anchor="middle" class="cics-caption">DESTINATION</text></g>
-                <g class="campus-landmark"><rect x="500" y="310" width="375" height="145" rx="8"/><rect x="640" y="350" width="90" height="48" rx="4"/><text x="685" y="379" text-anchor="middle">GYM</text></g>
-                <g class="campus-landmark"><rect x="590" y="470" width="280" height="72" rx="8"/><rect x="710" y="486" width="130" height="42" rx="4"/><text x="775" y="512" text-anchor="middle">STEER HUB</text></g>
-                <g class="campus-landmark"><rect x="65" y="230" width="145" height="220" rx="6"/><rect x="80" y="280" width="165" height="112" rx="4"/><text x="162" y="305" text-anchor="middle">Albert Einstein</text><text x="162" y="337" text-anchor="middle">Cafeteria</text><text x="162" y="369" text-anchor="middle">Amphitheater</text></g>
-                <g class="campus-landmark"><rect x="350" y="575" width="112" height="105" rx="6"/><rect x="362" y="590" width="88" height="72" rx="3"/><text x="406" y="616" text-anchor="middle">Registrar</text><text x="406" y="643" text-anchor="middle">TAO</text></g>
-                <g class="campus-landmark"><rect x="665" y="565" width="68" height="125" rx="6"/><rect x="674" y="615" width="82" height="44" rx="3"/><text x="715" y="642" text-anchor="middle">CET</text></g>
-
-                <!-- Two independent paths traced from the user's marked-up campus drawing. -->
-                <path id="campusRouteLeft" class="campus-route-path" d="M640 708 L245 708 L245 410 L475 335 L475 270 L765 270" />
-                <path id="campusRouteRight" class="campus-route-path" d="M640 708 L640 545 L590 505 L590 270 L765 270" />
-                <g class="campus-gate"><path d="M600 708H680"/><text x="640" y="737" text-anchor="middle">GATE 1 · START</text></g>
-                <text x="875" y="737" text-anchor="middle" class="campus-exit-label">EXIT</text>
-                <g id="campusWalker" class="campus-walker" transform="translate(640 708)" aria-hidden="true"><circle cx="0" cy="-12" r="7"/><path d="M0 -4V15 M0 2L-9 10 M0 2L9 10 M0 15L-7 27 M0 15L7 27"/></g>
-                <g class="campus-north"><text x="955" y="42">N</text><path d="M955 50V78 M947 60L955 50L963 60"/></g>
-              </svg>
-            </div>
-            <p class="campus-map-note">Schematic 2D layout recreated from your drawing; it is not a GPS-accurate or scale-accurate campus survey.</p>
-          </div>
-
-          <div class="campus-route-controls">
-            <div class="campus-route-choice">
-              <small class="eyebrow">CHOOSE YOUR WALKING ROUTE</small>
-              <div class="campus-route-buttons">
-                <button type="button" class="campus-route-button" data-campus-route="left"><span class="route-number">01</span><span><b>Left Route</b><small>Follow the left-side path and diagonal connector.</small></span></button>
-                <button type="button" class="campus-route-button" data-campus-route="right"><span class="route-number">02</span><span><b>Right Route</b><small>Follow the right-side path and central connector.</small></span></button>
-              </div>
-            </div>
-            <div class="campus-route-instructions" aria-live="polite">
-              <div class="campus-instruction-top"><b id="campusRouteHeading">Choose a route to begin</b><span id="campusRouteStatus">Waiting at Gate 1</span></div>
-              <p id="campusRouteDescription">Select Left Route or Right Route. Findr will animate the walking path toward CICS.</p>
-              <ol id="campusRouteSteps"><li>Start at Gate 1.</li><li>Choose one of the two marked campus routes.</li><li>Follow the path to the CICS Building.</li></ol>
-              <div class="campus-simulation-actions"><button type="button" class="btn primary" id="campusStartSimulation" disabled>▶ Start simulation</button><button type="button" class="btn outline" id="campusResetSimulation">↻ Reset</button><button type="button" class="btn outline" id="campusOpenBuilding" disabled>Open CICS Building Map →</button></div>
-            </div>
           </div>
         </section>
 
@@ -526,52 +645,62 @@
             <div>
               <small class="eyebrow">CICS BUILDING DIRECTORY</small>
               <h1>Building Map</h1>
-              <p class="muted">Select a floor and tap any room to view its location.</p>
+              <p class="muted">
+                Select a floor and tap any room to view its location.
+              </p>
             </div>
-
             <div class="map-search-box">
-              <input id="mapSearch" placeholder="⌕  Search room, laboratory, or office...">
-              <button class="btn outline" id="clearSearch" type="button">Clear</button>
+              <input
+                id="mapSearch"
+                placeholder="⌕  Search room, laboratory, or office..."
+              /><button class="btn outline" id="clearSearch" type="button">
+                Clear
+              </button>
             </div>
           </div>
-
           <div class="map-layout">
             <aside class="floor-sidebar">
               <b class="sidebar-heading">⌁ &nbsp; SELECT A FLOOR</b>
               <div id="floorList"></div>
-              <hr>
+              <hr />
               <small class="muted legend-heading">MAP LEGEND</small>
               <p><i class="legend-swatch classroom"></i> Classroom</p>
               <p><i class="legend-swatch lab"></i> Laboratory</p>
               <p><i class="legend-swatch office"></i> Office</p>
               <p><i class="legend-swatch facility"></i> Facility</p>
             </aside>
-
             <div class="map-content">
               <div class="map-label">
                 <small class="eyebrow" id="floorEyebrow">1ST FLOOR PLAN</small>
                 <h2 id="floorHeading">Select a floor</h2>
                 <span class="map-hint">ⓘ &nbsp;Tap a room to select it</span>
               </div>
-
               <div class="building-map-shell">
-                <div id="roomGrid" class="room-grid" aria-label="Selected floor plan"></div>
+                <div
+                  id="roomGrid"
+                  class="room-grid"
+                  aria-label="Selected floor plan"
+                ></div>
               </div>
-
               <div id="roomDetails" class="room-details">
                 <div class="location-banner">
-                  <span class="destination-pin">⌖</span>
-                  <b>DESTINATION SELECTED</b>
+                  <span class="destination-pin">⌖</span
+                  ><b>DESTINATION SELECTED</b>
                 </div>
                 <div class="room-details-content">
                   <div>
                     <small class="detail-type">DESTINATION</small>
                     <h3>Select a room</h3>
-                    <p class="muted">Choose a room on the floor plan to see its details.</p>
+                    <p class="muted">
+                      Choose a room on the floor plan to see its details.
+                    </p>
                   </div>
                   <div class="navigation-guide">
                     <b>⌖ &nbsp; Navigation guide</b>
-                    <p>Select a room to see its floor and location in the CICS Building.</p>
+                    <p>
+                      Select a room to see its floor and location in the CICS
+                      Building.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -583,44 +712,91 @@
           <div class="report-layout">
             <div class="report-intro">
               <small class="eyebrow">TROUBLESHOOTING</small>
-              <h1>Report a<br>Problem</h1>
-              <p>Found a technical or facility issue? Send us the details and we'll route it to the right team.</p>
-              <div class="info-callout">ⓘ <b>Your report helps improve CICS.</b><br>Submit clear information so personnel can review your concern.</div>
+              <h1>Report a<br />Problem</h1>
+              <p>
+                Found a technical or facility issue? Send us the details and
+                we'll route it to the right team.
+              </p>
+              <div class="info-callout">
+                ⓘ <b>Your report helps improve CICS.</b><br />Submit clear
+                information so personnel can review your concern.
+              </div>
               <ol>
                 <li>Submit your report</li>
                 <li>Technical team reviews it</li>
                 <li>Track your report status</li>
               </ol>
             </div>
-
             <form id="reportForm" class="card report-card">
               <h2>▤ Problem details</h2>
               <p class="muted">Please provide details about the issue.</p>
-
               <div class="two-col">
-                <label>Building<select name="building_id" id="reportBuilding"><option value="">Select building</option></select></label>
-                <label>Problem category<select name="category" required><option value="">Select a category</option><option>Facility</option><option>Electrical</option><option>Internet / Network</option><option>Computer / Equipment</option><option>Cleanliness</option><option>Other</option></select></label>
+                <label
+                  >Building<select name="building_id" id="reportBuilding">
+                    <option value="">Select building</option>
+                  </select></label
+                ><label
+                  >Problem category<select name="category" required>
+                    <option value="">Select a category</option>
+                    <option>Facility</option>
+                    <option>Electrical</option>
+                    <option>Internet / Network</option>
+                    <option>Computer / Equipment</option>
+                    <option>Cleanliness</option>
+                    <option>Other</option>
+                  </select></label
+                >
               </div>
-
               <div class="two-col">
-                <label>Room<select name="room_id" id="reportRoom"><option value="">Select a room</option></select></label>
-                <label>Priority<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option><option>Urgent</option></select></label>
+                <label
+                  >Room<select name="room_id" id="reportRoom">
+                    <option value="">Select a room</option>
+                  </select></label
+                ><label
+                  >Priority<select name="priority">
+                    <option>Low</option>
+                    <option selected>Medium</option>
+                    <option>High</option>
+                    <option>Urgent</option>
+                  </select></label
+                >
               </div>
-
-              <label>Problem title<input name="title" required placeholder="Briefly describe the issue"></label>
-              <label>Description<textarea name="description" required rows="4" placeholder="What happened? Where did it happen?"></textarea></label>
-              <label>Upload image (optional)<input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"></label>
-
+              <label
+                >Problem title<input
+                  name="title"
+                  required
+                  placeholder="Briefly describe the issue"
+              /></label>
+              <label
+                >Description<textarea
+                  name="description"
+                  required
+                  rows="4"
+                  placeholder="What happened? Where did it happen?"
+                ></textarea>
+              </label>
+              <label
+                >Upload image (optional)<input
+                  type="file"
+                  name="image"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+              /></label>
               <div class="two-col">
-                <label>Name<input name="contact_name" placeholder="Your name"></label>
-                <label>Contact email<input name="contact_email" type="email" placeholder="you@example.com"></label>
+                <label
+                  >Name<input
+                    name="contact_name"
+                    placeholder="Your name" /></label
+                ><label
+                  >Contact email<input
+                    name="contact_email"
+                    type="email"
+                    placeholder="you@example.com"
+                /></label>
               </div>
-
               <button class="btn primary" type="submit">Submit Report →</button>
               <p id="reportMessage" class="message"></p>
             </form>
           </div>
-
           <section class="history-section">
             <h2>My submitted reports</h2>
             <div id="reportHistory"></div>
@@ -630,46 +806,85 @@
         <section id="aboutPage" class="page hidden">
           <div class="about-hero">
             <small class="eyebrow">ABOUT THE PLATFORM</small>
-            <h1>Finding your way<br>should feel <span>simple.</span></h1>
-            <p>Built for the CICS community at Batangas State University · Alangilan Campus.</p>
-            <div class="about-logo">⌖ Findr<small>YOUR CICS BUILDING GUIDE</small></div>
+            <h1>Finding your way<br />should feel <span>simple.</span></h1>
+            <p>
+              Built for the CICS community at Batangas State University ·
+              Alangilan Campus.
+            </p>
+            <div class="about-logo">
+              ⌖ Findr<small>YOUR CICS BUILDING GUIDE</small>
+            </div>
           </div>
-
-          <blockquote>“Findr is a web-based building navigation and troubleshooting platform developed to help students, faculty, and visitors easily locate rooms and facilities inside the CICS Building. It also provides a convenient way to report technical and facility-related problems, helping the responsible personnel monitor and address reported concerns.”</blockquote>
-
+          <blockquote>
+            “Findr is a web-based building navigation and troubleshooting
+            platform developed to help students, faculty, and visitors easily
+            locate rooms and facilities inside the CICS Building. It also
+            provides a convenient way to report technical and facility-related
+            problems, helping the responsible personnel monitor and address
+            reported concerns.”
+          </blockquote>
           <div class="feature-grid">
-            <article><b>⌖ Navigate with ease</b><p>Find room locations and explore building floors.</p></article>
-            <article><b>△ Report with confidence</b><p>Submit facility concerns and track their status.</p></article>
-            <article><b>♧ Built for everyone</b><p>Designed for students, faculty, and visitors.</p></article>
+            <article>
+              <b>⌖ Navigate with ease</b>
+              <p>Find room locations and explore building floors.</p>
+            </article>
+            <article>
+              <b>△ Report with confidence</b>
+              <p>Submit facility concerns and track their status.</p>
+            </article>
+            <article>
+              <b>♧ Built for everyone</b>
+              <p>Designed for students, faculty, and visitors.</p>
+            </article>
           </div>
+          <section class="contact-section">
+            <small class="eyebrow">CONNECT WITH CICS</small>
+            <h2>Social media & contact information</h2>
+            <p class="muted">
+              Official CICS links and contact details will be published here
+              when supplied by the CICS administration.
+            </p>
+            <div class="contact-grid">
+              <article>
+                <span>f</span><b>Facebook</b
+                ><small>Official page link to be added</small>
+              </article>
+              <article>
+                <span>◎</span><b>Instagram</b
+                ><small>Official account link to be added</small>
+              </article>
+              <article>
+                <span>✉</span><b>Email</b
+                ><small>Official email to be added</small>
+              </article>
+              <article>
+                <span>☎</span><b>Telephone</b
+                ><small>Official contact number to be added</small>
+              </article>
+            </div>
+          </section>
         </section>
       </main>
-
       <footer>
         <div class="footer-brand">
-          ⌖ Findr
-          <small>CICS BUILDING GUIDE</small>
-          <p>Your guide to the College of Informatics and Computing Sciences.</p>
+          ⌖ Findr <small>CICS BUILDING GUIDE</small>
+          <p>
+            Your guide to the College of Informatics and Computing Sciences.
+          </p>
         </div>
-
         <div>
-          <b>QUICK LINKS</b>
-          <button data-page="home">Home</button>
-          <button data-page="map">Building Map</button>
-          <button data-page="report">Report a Problem</button>
+          <b>QUICK LINKS</b><button data-page="home">Home</button
+          ><button data-page="map">Building Map</button
+          ><button data-page="report">Report a Problem</button>
         </div>
-
         <div>
-          <b>INFORMATION</b>
-          <button data-page="about">About</button>
-          <span>Batangas State University</span>
+          <b>INFORMATION</b><button data-page="about">About</button
+          ><span>Batangas State University</span>
         </div>
       </footer>
     </div>
-
     <div id="toast" class="toast" role="status"></div>
-
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/app.js"></script>
   </body>
-  </html>
+</html>

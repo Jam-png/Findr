@@ -3,6 +3,8 @@ const $$ = (s, root=document) => [...root.querySelectorAll(s)];
 let currentUser = null, selectedRole = 'student', floors = [], rooms = [], buildings = [], selectedFloor = null, selectedRoom = null;
 let supabaseClient = null, passwordRecoveryActive = false;
 let directoryMode = 'all', directoryCategory = 'All', directoryCache = [], adminReportCache = [], adminReportStatusFilter = 'All';
+let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let calendarSelectedDate = new Date().toLocaleDateString('en-CA');
 
 async function api(url, options = {}) {
   const headers = new Headers(options.headers || {});
@@ -95,13 +97,30 @@ async function loadIntegrationStatus() {
     target.innerHTML = `<article class="integration-card"><b>Integration status unavailable</b><p>${escapeHtml(error.message)}</p></article>`;
   }
 }
+function applyTheme(theme) {
+  const dark = theme === 'dark';
+  document.body.classList.toggle('dark-theme', dark);
+  const button = $('#themeToggle');
+  if (button) { button.textContent = dark ? '☀ Light mode' : '☾ Dark mode'; button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
+  localStorage.setItem('findr-theme', dark ? 'dark' : 'light');
+}
+applyTheme(localStorage.getItem('findr-theme') || 'light');
+$('#themeToggle')?.addEventListener('click', () => applyTheme(document.body.classList.contains('dark-theme') ? 'light' : 'dark'));
+
+$$('[data-rules-tab]').forEach(button => button.addEventListener('click', () => {
+  const toilet = button.dataset.rulesTab === 'toilet';
+  $$('.rules-tab').forEach(tab => { const active = tab === button; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
+  $('#roomRulesPanel').classList.toggle('hidden', toilet);
+  $('#toiletRulesPanel').classList.toggle('hidden', !toilet);
+  $('.rules-page h1').textContent = toilet ? 'Toilet Rules' : 'Room Rules';
+}));
+
 function go(page) {
   $$('.page').forEach(p=>p.classList.add('hidden'));
   $(`#${page}Page`).classList.remove('hidden');
   $$('.nav-link[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
   $('#mainNav').classList.remove('open');
   if(page==='map') loadMap();
-  if(page==='campus') resetCampusSimulation();
   if(page==='report') loadReports();
   if(page==='directory') renderDirectoryPage();
   if(page==='home' && currentUser?.role==='admin') loadAdminReports();
@@ -257,9 +276,7 @@ $('#logoutBtn').addEventListener('click', async () => {
 async function loadReferenceData(){
   [buildings,floors,rooms]=await Promise.all([api('/api/buildings'),api('/api/floors'),api('/api/rooms')]);
   $('#reportBuilding').innerHTML='<option value="">Select building</option>'+buildings.map(b=>`<option value="${b.id}">${escapeHtml(b.building_name)}</option>`).join('');
-  $('#reportRoom').innerHTML='<option value="">Select a room</option>'+getVisibleDestinationRooms().map(r =>
-  `<option value="${r.id}">${escapeHtml(getDisplayRoomName(r))} · ${escapeHtml(r.floor_name)}</option>`
-).join('');
+  $('#reportRoom').innerHTML='<option value="">Select a room</option>'+rooms.map(r=>`<option value="${r.id}">${escapeHtml(r.room_name)} · ${escapeHtml(r.floor_name)}</option>`).join('');
 }
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
@@ -273,134 +290,52 @@ async function loadMap(){
 
 // Each floor has its own room sequence and side facilities based on the supplied
 // official CICS Building Map. Keys match room_number values in the Supabase directory.
-
 const FLOOR_PLANS = {
   1: {
-    left: [
-      {
-        key: 'WOMENS-TOILET',
-        label: "Women's Toilet",
-        kind: 'facility',
-        short: "Women's Toilet"
-      }
-    ],
+    left: [{key:'WOMENS-TOILET',label:"Women's Toilet",kind:'facility',short:"Women's Toilet"}],
     main: [
-      { key: 'ORGS-OFFICE', label: 'CICS Orgs Office', kind: 'office' },
-      ...['101', '102', '103', '104', '105', '106'].map(n => ({
-        key: n,
-        label: `Room ${n}`,
-        kind: 'classroom'
-      })),
-      {
-        key: 'UTILITY',
-        label: 'Utility Room',
-        kind: 'facility',
-        short: 'Utility Room'
-      }
+      {key:'ORGS-OFFICE',label:'CICS Orgs Office',kind:'office',short:'Orgs Office'},
+      ...['101','102','103','104','105','106'].map(n=>({key:n,label:`Room ${n}`,kind:'classroom'}))
     ],
     right: [
-    {
-      key: 'MENS-TOILET',
-      label: "Men's Toilet",
-      kind: 'facility',
-      short: "Men's Toilet"
-    }
-  ]
+      {key:'UTILITY',label:'Utility Room',kind:'facility',short:'Utility Room'},
+      {key:'FACULTY-TOILET',label:'Faculty Toilet',kind:'facility',short:'Faculty Toilet'}
+    ]
   },
-
   2: {
-    left: [
-  {
-    key: 'WOMEN-FACULTY-TOILET',
-    label: 'Faculty Toilet',
-    kind: 'facility',
-    short: 'Faculty Toilet'
-  }
-],
+    // The source map shows a faculty-toilet marker at both ends, while its directory
+    // lists one Faculty Toilet destination. Both visual markers resolve to that record.
+    left: [{key:'FACULTY-TOILET',label:'Faculty Toilet',kind:'facility',short:'Faculty Toilet'}],
     main: [
-      { key: '201', label: 'Room 201', kind: 'classroom' },
-      { key: '202', label: 'Room 202', kind: 'classroom' },
-      { key: 'A', label: 'CPE Faculty', kind: 'office' },
-      { key: 'C', label: 'Consultation Office', kind: 'office' },
-      { key: 'D', label: 'CICS Faculty', kind: 'office' },
-      { key: 'E', label: "Dean's Office", kind: 'office' }
+      {key:'201',label:'Room 201',kind:'classroom'}, {key:'202',label:'Room 202',kind:'classroom'},
+      {key:'A',label:'CPE Faculty',kind:'office'}, {key:'B',label:'CICS Student Services',kind:'office'},
+      {key:'C',label:'Consultation Office',kind:'office'}, {key:'D',label:'CICS Faculty',kind:'office'},
+      {key:'E',label:"Dean's Office",kind:'office'}
     ],
-    right: [
-  {
-    key: 'MEN-FACULTY-TOILET',
-    label: 'Faculty Toilet',
-    kind: 'facility',
-    short: 'Faculty Toilet'
-  }
-]
+    right: [{key:'FACULTY-TOILET',label:'Faculty Toilet',kind:'facility',short:'Faculty Toilet',visualOnly:true}]
   },
-
   3: {
-    left: [
-      {
-        key: 'WOMENS-TOILET',
-        label: "Women's Toilet",
-        kind: 'facility',
-        short: "Women's Toilet"
-      }
-    ],
-    main: ['1', '2', '3', '4', '5', '6'].map(n => ({
-      key: `LAB${n}`,
-      label: `Lab ${n}`,
-      kind: 'lab'
-    })),
-    right: [
-      {
-        key: 'MENS-TOILET',
-        label: "Men's Toilet",
-        kind: 'facility',
-        short: "Men's Toilet"
-      }
-    ]
+    left: [{key:'WOMENS-TOILET',label:"Women's Toilet",kind:'facility',short:"Women's Toilet"}],
+    main: ['1','2','3','4','5','6'].map(n=>({key:`LAB${n}`,label:`Lab ${n}`,kind:'lab'})),
+    right: [{key:'MENS-TOILET',label:"Men's Toilet",kind:'facility',short:"Men's Toilet"}]
   },
-
   4: {
-    left: [
-      {
-        key: 'WOMENS-TOILET-4F',
-        label: "Women's Toilet",
-        kind: 'facility',
-        short: "Women's Toilet"
-      }
-    ],
+    left: [],
+    // Room 402 is retained from the written room directory. The source illustration
+    // has an unclear "EDL" label in this position, so it is not treated as a separate room.
     main: [
-      { key: '401', label: 'Room 401', kind: 'classroom' },
-      {
-        key: 'PHYSICS-LAB',
-        label: 'Physics Lab / RM 402',
-        kind: 'lab'
-      },
-      {
-        key: 'SMART-CLASSROOM',
-        label: 'SMART Classroom',
-        kind: 'classroom'
-      },
-      { key: 'EDL', label: 'EDL', kind: 'lab' },
-      { key: 'TECH-LAB', label: 'Tech Lab', kind: 'lab' },
-      { key: 'ITL', label: 'ITL', kind: 'lab' }
+      {key:'401',label:'Room 401',kind:'classroom'},
+      {key:'PHYSICS-LAB',label:'Physics Lab',kind:'lab'},
+      {key:'SMART-CLASSROOM',label:'Smart Classroom',kind:'classroom'},
+      {key:'402',label:'Room 402',kind:'classroom'},
+      {key:'TECH-LAB',label:'Tech Lab',kind:'lab'},
+      {key:'ITL',label:'ITL',kind:'lab'}
     ],
-    right: [
-      {
-        key: 'MENS-TOILET-4F',
-        label: "Men's Toilet",
-        kind: 'facility',
-        short: "Men's Toilet"
-      }
-    ]
+    right: []
   },
-
   5: {
     left: [],
-    main: ['501', '502', '503', '504', '505', '506'].map(n => ({
-      key: n,
-      label: `Room ${n}`,
-      kind: 'classroom'
-    })),
+    main: ['501','502','503','504','505','506'].map(n=>({key:n,label:`Room ${n}`,kind:'classroom'})),
     right: []
   }
 };
@@ -408,103 +343,17 @@ const FLOOR_PLANS = {
 function normaliseRoomValue(value=''){
   return String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
 }
-
-
-function isExcludedDestination(room) {
-  const floor = Number(room.floor_number);
-  const name = normaliseRoomValue(room.room_name);
-  const number = normaliseRoomValue(room.room_number);
-
-  // First floor: no Faculty Toilet
-  if (floor === 1 && name.includes('facultytoilet')) {
-    return true;
-  }
-
-  // Second floor: only the six requested destinations
-  if (
-  floor === 2 &&
-  name.includes('cicsstudentservices')
-) {
-  return true;
-}
-
-  // Third floor: Room 301 does not exist
-  if (
-    floor === 3 &&
-    (number === '301' || name === 'room301')
-  ) {
-    return true;
-  }
-
-  // Fourth floor: hide the duplicate Room 402 record.
-  // Physics Lab will represent RM 402.
-  if (
-    floor === 4 &&
-    number === '402' &&
-    !name.includes('physicslab')
-  ) {
-    return true;
-  }
-
-  return false;
-}
-
-function getVisibleDestinationRooms() {
-  return rooms.filter(room => !isExcludedDestination(room));
-}
-
-function getDisplayRoomName(room) {
-  if (
-    Number(room.floor_number) === 4 &&
-    normaliseRoomValue(room.room_number) === 'physicslab'
-  ) {
-    return 'Physics Lab / RM 402';
-  }
-
-  return room.room_name;
-}
-
-function getRoomSearchText(room) {
-  return [
-    getDisplayRoomName(room),
-    room.room_name,
-    room.room_number,
-    room.room_type,
-    room.floor_name
-  ].join(' ').toLowerCase();
-}
-
-function roomForPlanSlot(slot, floorRooms) {
-  const key = normaliseRoomValue(slot.key);
-  const label = normaliseRoomValue(slot.label);
-
-  const aliases = {
-    cicsorgsoffice: ['orgsoffice', 'cicsorgsoffice'],
-    utilityroom: ['utility', 'utilityroom'],
-    womenstoilet: ['womenstoilet', 'womensrestroom'],
-    womenfacultytoilet: ['womenfacultytoilet'],
-    menfacultytoilet: ['menfacultytoilet'],
-    menstoilet: ['menstoilet', 'mensrestroom'],
-    physicslab: ['physicslab'],
-    smartclassroom: ['smartclassroom', 'smart'],
-    edl: ['edl'],
-    techlab: ['techlab', 'technologylaboratory']
+function roomForPlanSlot(slot, floorRooms){
+  const key=normaliseRoomValue(slot.key);
+  const label=normaliseRoomValue(slot.label);
+  const aliases={
+    cicsorgsoffice:['orgsoffice','cicsorgsoffice'], utilityroom:['utility','utilityroom'],
+    womenstoilet:['womenstoilet','womensrestroom'], facultytoilet:['facultytoilet'],
+    menstoilet:['menstoilet','mensrestroom'], physicslab:['physicslab'],
+    smartclassroom:['smartclassroom'], techlab:['techlab','technologylaboratory']
   };
-
-  const candidates = [
-    key,
-    label,
-    ...(aliases[key] || []),
-    ...(aliases[label] || [])
-  ];
-
-  return floorRooms.find(room => {
-    const roomNumber = normaliseRoomValue(room.room_number);
-    const roomName = normaliseRoomValue(room.room_name);
-
-    return candidates.includes(roomNumber) ||
-           candidates.includes(roomName);
-  });
+  const candidates=[key,label,...(aliases[normaliseRoomValue(slot.label)]||[])];
+  return floorRooms.find(r=>candidates.includes(normaliseRoomValue(r.room_number)) || candidates.includes(normaliseRoomValue(r.room_name)));
 }
 function ordinalFloor(n){return ({1:'1ST',2:'2ND',3:'3RD',4:'4TH',5:'5TH'})[Number(n)]||`${n}TH`;}
 function renderFloorSelector(orderedFloors){
@@ -524,8 +373,7 @@ function roomCategory(slot, room){
 function renderRooms(){
   const floor=floors.find(f=>Number(f.id)===Number(selectedFloor));
   if(!floor){$('#roomGrid').innerHTML='<div class="empty-floor">No floor information is available.</div>';return;}
-  const floorRooms = getVisibleDestinationRooms()
-  .filter(r => Number(r.floor_id) === Number(floor.id));
+  const floorRooms=rooms.filter(r=>Number(r.floor_id)===Number(floor.id));
   const query=$('#mapSearch').value.trim().toLowerCase();
   const plan=FLOOR_PLANS[Number(floor.floor_number)]||{left:[],main:floorRooms.map(r=>({key:String(r.room_number),label:r.room_name,kind:r.room_type?.toLowerCase()==='office'?'office':r.room_type?.toLowerCase()==='laboratory'?'lab':'classroom'})),right:[]};
   const allSlots=[...plan.left,...plan.main,...plan.right];
@@ -586,7 +434,7 @@ function renderRoomDetails(){
   if(r){
     const floor=floors.find(f=>Number(f.id)===Number(r.floor_id));
     const roomType=(r.room_type||'Destination').toUpperCase();
-    $('#roomDetails').innerHTML=`<div class="location-banner"><span class="destination-pin">⌖</span><b>DESTINATION SELECTED</b></div><div class="room-details-content"><div class="selected-destination"><small class="detail-type">${escapeHtml(roomType)}</small><h3>${escapeHtml(getDisplayRoomName(r))}</h3><p class="muted">⌁ &nbsp; ${escapeHtml(floor?.floor_name||r.floor_name||'CICS Building')}, CICS Building</p></div><div class="navigation-guide"><b>⌖ &nbsp; Navigation guide</b><p>Go to the ${escapeHtml(ordinalFloor(floor?.floor_number||''))} floor. Use the floor plan to identify the highlighted destination, then follow the building's hallway from the stairs. Confirm the exact route with on-site signs or staff.</p></div><button class="btn outline report-room-action" id="reportRoomBtn">⚠ &nbsp; Report a problem here</button></div>`;
+    $('#roomDetails').innerHTML=`<div class="location-banner"><span class="destination-pin">⌖</span><b>DESTINATION SELECTED</b></div><div class="room-details-content"><div class="selected-destination"><small class="detail-type">${escapeHtml(roomType)}</small><h3>${escapeHtml(r.room_name)}</h3><p class="muted">⌁ &nbsp; ${escapeHtml(floor?.floor_name||r.floor_name||'CICS Building')}, CICS Building</p></div><div class="navigation-guide"><b>⌖ &nbsp; Navigation guide</b><p>Go to the ${escapeHtml(ordinalFloor(floor?.floor_number||''))} floor. Use the floor plan to identify the highlighted destination, then follow the building's hallway from the stairs. Confirm the exact route with on-site signs or staff.</p></div><button class="btn outline report-room-action" id="reportRoomBtn">⚠ &nbsp; Report a problem here</button></div>`;
   }else{
     $('#roomDetails').innerHTML=`<div class="location-banner"><span class="destination-pin">⌖</span><b>SELECT A DESTINATION</b></div><div class="room-details-content"><div><small class="detail-type">CICS BUILDING</small><h3>Choose a room or facility</h3><p class="muted">Select any room on the floor plan to view its location and navigation guide.</p></div><div class="navigation-guide"><b>⌖ &nbsp; Navigation guide</b><p>Your selected destination and directions will appear here.</p></div></div>`;
   }
@@ -594,7 +442,7 @@ function renderRoomDetails(){
 }
 $('#mapSearch').addEventListener('input',()=>{
   const q=$('#mapSearch').value.trim().toLowerCase();
-  if(q){const match = getVisibleDestinationRooms().find(r => getRoomSearchText(r).includes(q));if(match){selectedFloor=Number(match.floor_id);selectedRoom=null;}}
+  if(q){const match=rooms.find(r=>`${r.room_name} ${r.room_number} ${r.room_type}`.toLowerCase().includes(q));if(match){selectedFloor=Number(match.floor_id);selectedRoom=null;}}
   renderFloorSelector([...floors].sort((a,b)=>Number(b.floor_number)-Number(a.floor_number)));renderRooms();
 });
 $('#clearSearch').addEventListener('click',()=>{$('#mapSearch').value='';renderFloorSelector([...floors].sort((a,b)=>Number(b.floor_number)-Number(a.floor_number)));renderRooms();});
@@ -616,25 +464,14 @@ function destinationCategory(room){
 }
 function destinationIcon(category){return category==='Laboratories'?'♧':category==='Offices'?'▤':category==='Facilities'?'♙':'▣';}
 function getDirectoryRooms(){
-  let list = getVisibleDestinationRooms();
-  // These exclusions apply ONLY to the View All Destinations directory.
-  // The original room collection and building-map floor plans remain unchanged.
-  if(directoryMode==='all'){
-    list = list.filter(room=>{
-      const floor = Number(room.floor_number);
-      const name = normaliseRoomValue(room.room_name);
-      if(floor===3 && name.includes('facultyoffice')) return false;
-      if(floor===4 && (name.includes('menstoilet') || name.includes('womenstoilet'))) return false;
-      return true;
-    });
-  }
+  let list=[...rooms];
+  // Hide these records from the directory only; the database and interactive floor map remain untouched.
+  list = list.filter(r => !(Number(r.floor_number) === 3 && /faculty office/i.test(r.room_name || '')) && !(Number(r.floor_number) === 4 && /^(men'?s|women'?s) toilet$/i.test(String(r.room_name || '').trim())));
   if(directoryMode==='laboratories') list=list.filter(r=>destinationCategory(r)==='Laboratories');
   if(directoryMode==='offices') list=list.filter(r=>destinationCategory(r)==='Offices' && ([1,2].includes(Number(r.floor_number))) && (Number(r.floor_number)!==1 || /orgs/i.test(r.room_name||'')));
   if(directoryCategory!=='All') list=list.filter(r=>destinationCategory(r)===directoryCategory);
   const q=$('#directorySearch').value.trim().toLowerCase();
-  if (q) {
-  list = list.filter(r => getRoomSearchText(r).includes(q));
-}
+  if(q)list=list.filter(r=>`${r.room_name} ${r.room_number} ${r.room_type} ${r.floor_name}`.toLowerCase().includes(q));
   return list.sort((a,b)=>Number(a.floor_number)-Number(b.floor_number)||String(a.room_number).localeCompare(String(b.room_number),undefined,{numeric:true}));
 }
 function renderDirectoryPage(){
@@ -654,7 +491,7 @@ function renderDirectoryPage(){
     const floorName=floorRooms[0]?.floor_name||`${ordinalFloor(number)} Floor`;
     return `<section class="directory-floor-row"><div class="directory-floor-heading"><span class="directory-floor-number">${number}</span><div><b>${escapeHtml(floorName)}</b><small>${floorRooms.length} destination${floorRooms.length===1?'':'s'}</small></div></div><div class="directory-tile-grid">${floorRooms.map(r=>{
       const category=destinationCategory(r); const kind=category.toLowerCase();
-      return `<button type="button" class="directory-tile ${kind}" data-directory-room="${r.id}" aria-label="View ${escapeHtml(r.room_name)} on map"><span class="directory-tile-icon">${destinationIcon(category)}</span><b>${escapeHtml(getDisplayRoomName(r))}</b><small>${escapeHtml(r.room_number||category)}</small><span class="directory-tile-floor">${category}</span></button>`;
+      return `<button type="button" class="directory-tile ${kind}" data-directory-room="${r.id}" aria-label="View ${escapeHtml(r.room_name)} on map"><span class="directory-tile-icon">${destinationIcon(category)}</span><b>${escapeHtml(r.room_name)}</b><small>${escapeHtml(r.room_number||category)}</small><span class="directory-tile-floor">${category}</span></button>`;
     }).join('')}</div></section>`;
   }).join('');
   $('#directoryResults').innerHTML=list.length?floorMarkup:'<div class="directory-empty"><b>No matching destinations found.</b><p>Try another search or choose a different category.</p></div>';
@@ -667,116 +504,6 @@ function renderDirectoryPage(){
 }
 $('#directorySearch').addEventListener('input',renderDirectoryPage);
 $$('.directory-filter').forEach(button=>button.addEventListener('click',()=>{directoryCategory=button.dataset.category;$$('.directory-filter').forEach(x=>x.classList.toggle('active',x===button));renderDirectoryPage();}));
-
-// =========================================
-// CAMPUS 2D ROUTE SIMULATION
-// Routes are traced from the campus sketch supplied by the user.
-// This is a visual practice simulation, not live GPS navigation.
-// =========================================
-let campusSelectedRoute = null;
-let campusAnimationFrame = null;
-let campusAnimationStartedAt = 0;
-const CAMPUS_SIMULATION_DURATION = 10500;
-const CAMPUS_ROUTE_DETAILS = {
-  left: {
-    title: 'Left Route',
-    description: 'From Gate 1, follow the lower walkway toward the left side. Turn upward along the left-side path, take the diagonal connector toward the central upper path, then continue toward CICS.',
-    steps: [
-      'Begin at Gate 1 and follow the lower walkway toward the left.',
-      'Turn upward and follow the left-side walkway.',
-      'Take the diagonal connector toward the central path.',
-      'Continue upward, then follow the upper walkway toward CICS.'
-    ],
-    pathId: 'campusRouteLeft'
-  },
-  right: {
-    title: 'Right Route',
-    description: 'From Gate 1, follow the right-side walkway upward. Take the diagonal connector toward the central path, continue upward, then follow the upper walkway toward CICS.',
-    steps: [
-      'Begin at Gate 1 and follow the right-side walkway upward.',
-      'At the connector, turn diagonally toward the central path.',
-      'Continue upward along the central walkway.',
-      'Follow the upper walkway toward CICS.'
-    ],
-    pathId: 'campusRouteRight'
-  }
-};
-function stopCampusAnimation(){
-  if(campusAnimationFrame) cancelAnimationFrame(campusAnimationFrame);
-  campusAnimationFrame=null;
-}
-function setCampusWalker(path, progress){
-  const walker=$('#campusWalker');
-  if(!walker || !path) return;
-  const point=path.getPointAtLength(path.getTotalLength()*progress);
-  walker.setAttribute('transform',`translate(${point.x} ${point.y})`);
-}
-function resetCampusSimulation(){
-  stopCampusAnimation();
-  campusSelectedRoute=null;
-  const walker=$('#campusWalker');
-  if(walker) walker.setAttribute('transform','translate(640 708)');
-  $$('.campus-route-button').forEach(button=>button.classList.remove('selected'));
-  $$('.campus-route-path').forEach(path=>path.classList.remove('active'));
-  const heading=$('#campusRouteHeading');
-  if(!heading) return;
-  heading.textContent='Choose a route to begin';
-  $('#campusRouteStatus').textContent='Waiting at Gate 1';
-  $('#campusRouteDescription').textContent='Select Left Route or Right Route. Findr will animate the walking path toward CICS.';
-  $('#campusRouteSteps').innerHTML='<li>Start at Gate 1.</li><li>Choose one of the two marked campus routes.</li><li>Follow the path to the CICS Building.</li>';
-  $('#campusStartSimulation').disabled=true;
-  $('#campusStartSimulation').textContent='▶ Start simulation';
-  $('#campusOpenBuilding').disabled=true;
-}
-function selectCampusRoute(routeKey){
-  stopCampusAnimation();
-  const route=CAMPUS_ROUTE_DETAILS[routeKey];
-  if(!route) return;
-  campusSelectedRoute=routeKey;
-  $$('.campus-route-button').forEach(button=>button.classList.toggle('selected',button.dataset.campusRoute===routeKey));
-  $$('.campus-route-path').forEach(path=>path.classList.toggle('active',path.id===route.pathId));
-  const path=$(`#${route.pathId}`);
-  setCampusWalker(path,0);
-  $('#campusRouteHeading').textContent=route.title;
-  $('#campusRouteStatus').textContent='Route selected · Ready';
-  $('#campusRouteDescription').textContent=route.description;
-  $('#campusRouteSteps').innerHTML=route.steps.map(step=>`<li>${escapeHtml(step)}</li>`).join('');
-  $('#campusStartSimulation').disabled=false;
-  $('#campusStartSimulation').textContent='▶ Start simulation';
-  $('#campusOpenBuilding').disabled=true;
-}
-function animateCampusRoute(timestamp){
-  const route=CAMPUS_ROUTE_DETAILS[campusSelectedRoute];
-  const path=route && $(`#${route.pathId}`);
-  if(!path) return;
-  if(!campusAnimationStartedAt) campusAnimationStartedAt=timestamp;
-  const progress=Math.min((timestamp-campusAnimationStartedAt)/CAMPUS_SIMULATION_DURATION,1);
-  // Ease the movement slightly while preserving the drawn route geometry.
-  const eased=progress<0.5?2*progress*progress:1-Math.pow(-2*progress+2,2)/2;
-  setCampusWalker(path,eased);
-  if(progress<1){
-    campusAnimationFrame=requestAnimationFrame(animateCampusRoute);
-  }else{
-    campusAnimationFrame=null;
-    $('#campusRouteStatus').textContent='Arrived at CICS';
-    $('#campusRouteDescription').textContent='You reached the CICS Building! Continue to the indoor map to choose a specific room, laboratory, office, or facility.';
-    $('#campusOpenBuilding').disabled=false;
-    $('#campusStartSimulation').textContent='↻ Replay route';
-  }
-}
-$$('[data-campus-route]').forEach(button=>button.addEventListener('click',()=>selectCampusRoute(button.dataset.campusRoute)));
-$('#campusStartSimulation')?.addEventListener('click',()=>{
-  if(!campusSelectedRoute) return;
-  const path=$(`#${CAMPUS_ROUTE_DETAILS[campusSelectedRoute].pathId}`);
-  stopCampusAnimation();
-  campusAnimationStartedAt=0;
-  setCampusWalker(path,0);
-  $('#campusRouteStatus').textContent='Walking to CICS…';
-  $('#campusRouteDescription').textContent='Follow the animated person along the selected route. The simulation will stop when the character reaches CICS.';
-  $('#campusOpenBuilding').disabled=true;
-  campusAnimationFrame=requestAnimationFrame(animateCampusRoute);
-});
-$('#campusResetSimulation')?.addEventListener('click',resetCampusSimulation);
 
 $('#reportForm').addEventListener('submit',async e=>{
   e.preventDefault();const form=new FormData(e.target);
@@ -793,6 +520,43 @@ async function loadReports(){
   }catch(err){$('#reportHistory').textContent=err.message;}
 }
 
+function dateKey(date) {
+  const y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, '0'), d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+function renderReportCalendar() {
+  const grid = $('#reportCalendarGrid');
+  if (!grid) return;
+  const year = calendarMonth.getFullYear(), month = calendarMonth.getMonth();
+  $('#reportCalendarMonth').textContent = calendarMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const first = new Date(year, month, 1), start = new Date(year, month, 1 - first.getDay());
+  const reportsByDate = new Map();
+  adminReportCache.forEach(report => {
+    const stamp = new Date(report.created_at);
+    if (!Number.isNaN(stamp.getTime())) {
+      const key = dateKey(stamp);
+      if (!reportsByDate.has(key)) reportsByDate.set(key, []);
+      reportsByDate.get(key).push(report);
+    }
+  });
+  grid.innerHTML = Array.from({ length: 42 }, (_, i) => {
+    const day = new Date(start); day.setDate(start.getDate() + i);
+    const key = dateKey(day), items = reportsByDate.get(key) || [];
+    const classes = ['calendar-day', day.getMonth() !== month ? 'outside-month' : '', key === dateKey(new Date()) ? 'today' : '', key === calendarSelectedDate ? 'selected' : '', items.length ? 'has-reports' : ''].filter(Boolean).join(' ');
+    return `<button type="button" class="${classes}" data-calendar-date="${key}" aria-label="${day.toLocaleDateString()}${items.length ? `, ${items.length} reports` : ', no reports'}" aria-pressed="${key === calendarSelectedDate}"><span>${day.getDate()}</span>${items.length ? `<i title="${items.length} reports"></i>` : ''}</button>`;
+  }).join('');
+  $$('[data-calendar-date]').forEach(button => button.addEventListener('click', () => {
+    calendarSelectedDate = button.dataset.calendarDate;
+    renderReportCalendar();
+  }));
+  const selectedReports = reportsByDate.get(calendarSelectedDate) || [];
+  const selected = new Date(`${calendarSelectedDate}T00:00:00`);
+  $('#calendarDayReports').innerHTML = `<div class="calendar-day-heading"><b>Reports for ${selected.toLocaleDateString(undefined, { dateStyle: 'full' })}</b><span>${selectedReports.length} report${selectedReports.length === 1 ? '' : 's'}</span></div>` + (selectedReports.length ? selectedReports.map(r => `<article class="calendar-report-item"><div><b>${escapeHtml(r.title || r.category || 'Problem report')}</b><p>${escapeHtml(r.room_name || 'Location not specified')} · ${escapeHtml(r.category || 'Uncategorized')}</p><p>${escapeHtml(r.description || '')}</p><small>${new Date(r.created_at).toLocaleString()} · ${escapeHtml(r.status || 'Submitted')}</small></div><span class="status-pill">${escapeHtml(r.status || 'Submitted')}</span></article>`).join('') : '<p class="muted calendar-empty">No reports were submitted on this date.</p>');
+}
+$('#calendarPrev')?.addEventListener('click', () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1); renderReportCalendar(); });
+$('#calendarNext')?.addEventListener('click', () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1); renderReportCalendar(); });
+$('#calendarToday')?.addEventListener('click', () => { const now = new Date(); calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); calendarSelectedDate = dateKey(now); renderReportCalendar(); });
+
 const REPORT_STATUSES=['Submitted','Under Review','In Progress','Resolved','Rejected'];
 async function loadAdminReports(){
   if(currentUser?.role!=='admin')return;
@@ -804,8 +568,7 @@ async function loadAdminReports(){
     adminReportCache.forEach(r=>{if(counts[r.status]!==undefined)counts[r.status]++;});
     $('#adminReportSummary').innerHTML=`<div><b>${adminReportCache.length}</b><small>Total reports</small></div><div><b>${counts.Submitted}</b><small>New</small></div><div><b>${counts['Under Review']}</b><small>Under review</small></div><div><b>${counts['In Progress']}</b><small>In progress</small></div><div><b>${counts.Resolved}</b><small>Resolved</small></div>`;
     renderAdminReports();
-    renderAdminCalendar();
-    renderCalendarDayReports();
+    renderReportCalendar();
   }catch(err){target.innerHTML=`<div class="directory-empty"><b>Unable to load reports</b><p>${escapeHtml(err.message)}</p></div>`;}
 }
 function renderAdminReports(){
@@ -822,234 +585,9 @@ function renderAdminReports(){
 }
 $('#adminReportRefresh').addEventListener('click',loadAdminReports);
 $('#adminReportFilter').addEventListener('change',e=>{adminReportStatusFilter=e.target.value;renderAdminReports();});
+// Refresh the admin report cache periodically so newly submitted reports appear in the calendar.
+setInterval(() => { if (currentUser?.role === 'admin' && !document.hidden) loadAdminReports(); }, 60000);
 
-
-/* =========================================
-   ADMIN REPORT CALENDAR
-   Uses actual report created_at timestamps.
-   Calendar dates use Asia/Manila timezone.
-========================================= */
-
-function getManilaDateKey(value) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Manila',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).formatToParts(new Date(value));
-
-  const date = {};
-  parts.forEach(part => {
-    if (part.type !== 'literal') {
-      date[part.type] = part.value;
-    }
-  });
-
-  return `${date.year}-${date.month}-${date.day}`;
-}
-
-function formatCalendarDate(dateKey) {
-  const [year, month, day] = dateKey.split('-').map(Number);
-
-  return new Intl.DateTimeFormat('en-PH', {
-    timeZone: 'Asia/Manila',
-    dateStyle: 'full'
-  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
-}
-
-function getReportsForDate(dateKey) {
-  return adminReportCache.filter(report =>
-    report.created_at &&
-    getManilaDateKey(report.created_at) === dateKey
-  );
-}
-
-function renderAdminCalendar() {
-  const grid = $('#adminCalendarGrid');
-  const monthLabel = $('#adminCalendarMonth');
-
-  if (!grid || !monthLabel) return;
-
-  const year = calendarDate.getFullYear();
-  const month = calendarDate.getMonth();
-
-  monthLabel.textContent = new Intl.DateTimeFormat('en-PH', {
-    month: 'long',
-    year: 'numeric'
-  }).format(calendarDate);
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  const todayKey = getManilaDateKey(new Date());
-
-  let html = weekdays.map(day =>
-    `<div class="calendar-weekday">${day}</div>`
-  ).join('');
-
-  for (let i = 0; i < firstDay; i++) {
-    html += '<div class="calendar-day empty"></div>';
-  }
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dateKey = [
-      year,
-      String(month + 1).padStart(2, '0'),
-      String(day).padStart(2, '0')
-    ].join('-');
-
-    const reports = getReportsForDate(dateKey);
-    const isToday = dateKey === todayKey;
-    const isSelected = dateKey === selectedCalendarDate;
-
-    html += `
-      <button
-        type="button"
-        class="calendar-day
-          ${reports.length ? 'has-reports' : ''}
-          ${isToday ? 'today' : ''}
-          ${isSelected ? 'selected' : ''}"
-        data-calendar-date="${dateKey}"
-        aria-label="${dateKey}, ${reports.length} reports"
-      >
-        <span class="calendar-day-number">${day}</span>
-
-        ${reports.length ? `
-          <span class="calendar-report-count">
-            ${reports.length} report${reports.length === 1 ? '' : 's'}
-          </span>
-        ` : ''}
-      </button>
-    `;
-  }
-
-  grid.innerHTML = html;
-
-  const monthReports = adminReportCache.filter(report => {
-    if (!report.created_at) return false;
-
-    const reportDate = getManilaDateKey(report.created_at);
-    const [reportYear, reportMonth] = reportDate.split('-').map(Number);
-
-    return reportYear === year && reportMonth === month + 1;
-  });
-
-  const countElement = $('#adminCalendarMonthCount');
-
-  if (countElement) {
-    countElement.textContent =
-      `${monthReports.length} report${monthReports.length === 1 ? '' : 's'} this month`;
-  }
-
-  grid.querySelectorAll('[data-calendar-date]').forEach(button => {
-    button.addEventListener('click', () => {
-      selectedCalendarDate = button.dataset.calendarDate;
-
-      renderAdminCalendar();
-      renderCalendarDayReports();
-    });
-  });
-}
-
-function renderCalendarDayReports() {
-  const target = $('#adminCalendarDayReports');
-
-  if (!target) return;
-
-  if (!selectedCalendarDate) {
-    target.innerHTML = `
-      <div class="directory-empty">
-        <b>Select a date</b>
-        <p>Choose a day on the calendar to view its submitted reports.</p>
-      </div>
-    `;
-    return;
-  }
-
-  const reports = getReportsForDate(selectedCalendarDate);
-
-  if (!reports.length) {
-    target.innerHTML = `
-      <div class="directory-empty">
-        <b>No reports on this date</b>
-        <p>${escapeHtml(formatCalendarDate(selectedCalendarDate))}</p>
-      </div>
-    `;
-    return;
-  }
-
-  target.innerHTML = `
-    <div class="calendar-selected-date">
-      <h3>${escapeHtml(formatCalendarDate(selectedCalendarDate))}</h3>
-      <p>${reports.length} submitted report${reports.length === 1 ? '' : 's'}</p>
-    </div>
-
-    <div class="calendar-report-list">
-      ${reports.map(report => `
-        <article class="calendar-report-item">
-          <div class="calendar-report-heading">
-            <b>${escapeHtml(report.title || 'Untitled report')}</b>
-            <span class="status-pill">
-              ${escapeHtml(report.status || 'Submitted')}
-            </span>
-          </div>
-
-          <p>
-            ${escapeHtml(report.full_name || report.contact_name || 'Unknown user')}
-          </p>
-
-          <p>
-            ${escapeHtml(report.category || 'Uncategorized')}
-            ·
-            ${escapeHtml(report.room_name || 'Location not specified')}
-          </p>
-
-          <p class="muted">
-            ${escapeHtml(report.building_name || 'CICS Building')}
-          </p>
-
-          ${report.description ? `
-            <p>${escapeHtml(report.description)}</p>
-          ` : ''}
-
-          ${report.image_url ? `
-            <a href="${escapeHtml(report.image_url)}"
-               target="_blank"
-               rel="noopener noreferrer">
-              View attachment
-            </a>
-          ` : ''}
-        </article>
-      `).join('')}
-    </div>
-  `;
-}
-
-function changeCalendarMonth(amount) {
-  calendarDate = new Date(
-    calendarDate.getFullYear(),
-    calendarDate.getMonth() + amount,
-    1
-  );
-
-  selectedCalendarDate = null;
-
-  renderAdminCalendar();
-  renderCalendarDayReports();
-}
-
-$('#adminCalendarPrev')?.addEventListener('click', () => {
-  changeCalendarMonth(-1);
-});
-
-$('#adminCalendarNext')?.addEventListener('click', () => {
-  changeCalendarMonth(1);
-});
-
-$('#adminCalendarRefresh')?.addEventListener('click', async () => {
-  await loadAdminReports();
-});
 
 (async function init(){
   try {
@@ -1087,269 +625,3 @@ $('#adminCalendarRefresh')?.addEventListener('click', async () => {
     }
   }
 })();
-
-
-/* =========================================
-   ADMIN REPORT CALENDAR
-   Uses each report's actual created_at value.
-   Displays dates in Asia/Manila.
-========================================= */
-
-let calendarDate = new Date();
-let selectedCalendarDate = null;
-
-function getManilaDateKey(value) {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Manila',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit'
-  }).format(new Date(value));
-}
-
-function getManilaDateParts(value) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Manila',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric'
-  }).formatToParts(new Date(value));
-
-  const result = {};
-  parts.forEach(part => {
-    if (part.type !== 'literal') {
-      result[part.type] = Number(part.value);
-    }
-  });
-
-  return result;
-}
-
-function formatCalendarDate(dateKey) {
-  const [year, month, day] = dateKey.split('-').map(Number);
-
-  return new Intl.DateTimeFormat('en-PH', {
-    timeZone: 'Asia/Manila',
-    dateStyle: 'full'
-  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
-}
-
-function getReportsForDate(dateKey) {
-  return adminReportCache.filter(report =>
-    report.created_at &&
-    getManilaDateKey(report.created_at) === dateKey
-  );
-}
-
-function renderAdminCalendar() {
-  const grid = $('#adminCalendarGrid');
-  const monthLabel = $('#adminCalendarMonth');
-
-  if (!grid || !monthLabel) return;
-
-  const year = calendarDate.getFullYear();
-  const month = calendarDate.getMonth();
-
-  const monthName = new Intl.DateTimeFormat('en-PH', {
-    month: 'long',
-    year: 'numeric'
-  }).format(calendarDate);
-
-  monthLabel.textContent = monthName;
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-  const todayKey = getManilaDateKey(new Date());
-
-  let html = weekdays.map(day =>
-    `<div class="calendar-weekday">${day}</div>`
-  ).join('');
-
-  for (let i = 0; i < firstDay; i++) {
-    html += '<div class="calendar-day empty"></div>';
-  }
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const dateKey = [
-      year,
-      String(month + 1).padStart(2, '0'),
-      String(day).padStart(2, '0')
-    ].join('-');
-
-    const reports = getReportsForDate(dateKey);
-    const isToday = dateKey === todayKey;
-    const isSelected = dateKey === selectedCalendarDate;
-
-    html += `
-      <button
-        type="button"
-        class="calendar-day
-          ${reports.length ? 'has-reports' : ''}
-          ${isToday ? 'today' : ''}
-          ${isSelected ? 'selected' : ''}"
-        data-calendar-date="${dateKey}"
-        aria-label="${dateKey}, ${reports.length} reports"
-      >
-        <span class="calendar-day-number">${day}</span>
-        ${reports.length
-          ? `<span class="calendar-report-count">
-               ${reports.length} report${reports.length === 1 ? '' : 's'}
-             </span>`
-          : ''}
-      </button>
-    `;
-  }
-
-  grid.innerHTML = html;
-
-  const monthReports = adminReportCache.filter(report => {
-    if (!report.created_at) return false;
-
-    const parts = getManilaDateParts(report.created_at);
-
-    return parts.year === year && parts.month === month + 1;
-  });
-
-  const countElement = $('#adminCalendarMonthCount');
-
-  if (countElement) {
-    countElement.textContent =
-      `${monthReports.length} report${monthReports.length === 1 ? '' : 's'} this month`;
-  }
-
-  grid.querySelectorAll('[data-calendar-date]').forEach(button => {
-    button.addEventListener('click', () => {
-      selectedCalendarDate = button.dataset.calendarDate;
-
-      renderAdminCalendar();
-      renderCalendarDayReports();
-    });
-  });
-
-  if (selectedCalendarDate) {
-    const [selectedYear, selectedMonth] =
-      selectedCalendarDate.split('-').map(Number);
-
-    if (selectedYear !== year || selectedMonth !== month + 1) {
-      selectedCalendarDate = null;
-      renderCalendarDayReports();
-    }
-  }
-}
-
-function renderCalendarDayReports() {
-  const target = $('#adminCalendarDayReports');
-
-  if (!target) return;
-
-  if (!selectedCalendarDate) {
-    target.innerHTML = `
-      <div class="directory-empty">
-        <b>Select a date</b>
-        <p>Choose a day on the calendar to view its submitted reports.</p>
-      </div>
-    `;
-    return;
-  }
-
-  const reports = getReportsForDate(selectedCalendarDate);
-
-  if (!reports.length) {
-    target.innerHTML = `
-      <div class="directory-empty">
-        <b>No reports on this date</b>
-        <p>${escapeHtml(formatCalendarDate(selectedCalendarDate))}</p>
-      </div>
-    `;
-    return;
-  }
-
-  target.innerHTML = `
-    <div class="calendar-selected-date">
-      <h3>${escapeHtml(formatCalendarDate(selectedCalendarDate))}</h3>
-      <p>${reports.length} submitted report${reports.length === 1 ? '' : 's'}</p>
-    </div>
-
-    <div class="calendar-report-list">
-      ${reports.map(report => `
-        <article class="calendar-report-item">
-          <div class="calendar-report-heading">
-            <b>${escapeHtml(report.title || 'Untitled report')}</b>
-            <span class="status-pill">
-              ${escapeHtml(report.status || 'Submitted')}
-            </span>
-          </div>
-
-          <p>
-            ${escapeHtml(report.full_name || report.contact_name || 'Unknown user')}
-          </p>
-
-          <p>
-            ${escapeHtml(report.category || 'Uncategorized')}
-            ·
-            ${escapeHtml(report.room_name || 'Location not specified')}
-          </p>
-
-          <p class="muted">
-            ${escapeHtml(report.building_name || 'CICS Building')}
-          </p>
-
-          ${report.description
-            ? `<p>${escapeHtml(report.description)}</p>`
-            : ''}
-
-          ${report.image_url
-            ? `<a href="${escapeHtml(report.image_url)}"
-                 target="_blank"
-                 rel="noopener noreferrer">View attachment</a>`
-            : ''}
-        </article>
-      `).join('')}
-    </div>
-  `;
-}
-
-function changeCalendarMonth(amount) {
-  calendarDate = new Date(
-    calendarDate.getFullYear(),
-    calendarDate.getMonth() + amount,
-    1
-  );
-
-  selectedCalendarDate = null;
-
-  renderAdminCalendar();
-  renderCalendarDayReports();
-}
-
-$('#adminCalendarPrev')?.addEventListener('click', () => {
-  changeCalendarMonth(-1);
-});
-
-$('#adminCalendarNext')?.addEventListener('click', () => {
-  changeCalendarMonth(1);
-});
-
-$('#adminCalendarRefresh')?.addEventListener('click', async () => {
-  await loadAdminReports();
-  renderAdminCalendar();
-  renderCalendarDayReports();
-});
-
-/*
- * Extend the existing admin report loader so the calendar
- * refreshes whenever the administrator refreshes the reports.
- */
-const originalLoadAdminReports = loadAdminReports;
-
-loadAdminReports = async function () {
-  await originalLoadAdminReports();
-
-  if (currentUser?.role === 'admin') {
-    renderAdminCalendar();
-    renderCalendarDayReports();
-  }
-};

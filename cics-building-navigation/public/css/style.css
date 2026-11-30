@@ -2612,1106 +2612,554 @@ footer span {
   line-height: 1.65;
 }
 
-/* =========================================
-   ADMIN REPORT CALENDAR
-========================================= */
-
-.admin-calendar-panel {
-  margin-top: 30px;
-  padding: 22px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 8px 25px rgba(30, 66, 100, 0.04);
-}
-
-.admin-calendar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-.admin-calendar-header h2 {
-  font-size: 21px;
-  margin: 5px 0;
-}
-
-.admin-calendar-header p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.admin-calendar-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.admin-calendar-controls button {
-  width: 35px;
-  height: 35px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--blue);
-  font-size: 19px;
-}
-
-.admin-calendar-controls button:hover {
-  background: #edf5ff;
-  border-color: #9bc5ed;
-}
-
-#adminCalendarRefresh {
-  width: auto;
-  height: auto;
-  padding: 9px 13px;
-  font-size: 10px;
-}
-
-.admin-calendar-month-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 13px;
-}
-
-#adminCalendarMonth {
-  font:
-    800 16px Manrope,
-    sans-serif;
-  color: var(--navy);
-}
-
-#adminCalendarMonthCount {
-  font-size: 10px;
-  color: var(--muted);
-}
-
-#adminCalendarGrid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.calendar-weekday {
-  padding: 9px 2px;
-  text-align: center;
-  color: #718096;
-  font-size: 9px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.calendar-day {
-  min-width: 0;
-  min-height: 66px;
-  padding: 8px 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  border: 1px solid #e5edf5;
-  border-radius: 9px;
-  background: #fbfdff;
-  color: var(--ink);
-  transition: 0.15s;
-}
-
-.calendar-day:not(.empty):hover {
-  border-color: #80b9e8;
-  background: #eff7ff;
-}
-
-.calendar-day.empty {
-  border: 0;
-  background: transparent;
-  pointer-events: none;
-}
-
-.calendar-day-number {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.calendar-day.today {
-  border: 1px solid #1684d9;
-  background: #eef6ff;
-}
-
-.calendar-day.today .calendar-day-number {
-  color: #1260d4;
-}
-
-.calendar-day.has-reports {
-  background: #eaf8f6;
-  border-color: #a9e1d4;
-}
-
-.calendar-day.has-reports .calendar-day-number {
-  color: #087d69;
-}
-
-.calendar-day.selected {
-  background: #1259bd;
-  border-color: #1259bd;
-  color: #fff;
-  box-shadow: 0 4px 12px #1259bd35;
-}
-
-.calendar-day.selected .calendar-day-number {
-  color: #fff;
-}
-
-.calendar-report-count {
-  max-width: 100%;
-  padding: 3px 5px;
-  border-radius: 20px;
-  background: #d5f0e9;
-  color: #087d69;
-  font-size: 8px;
-  font-weight: 700;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.calendar-day.selected .calendar-report-count {
-  background: #ffffff25;
-  color: #fff;
-}
-
-/* Selected date and its reports */
-
-#adminCalendarDayReports {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-
-.calendar-selected-date {
-  margin-bottom: 14px;
-}
-
-.calendar-selected-date h3 {
-  font-size: 17px;
-  margin-bottom: 4px;
-}
-
-.calendar-selected-date p {
-  font-size: 10px;
-  color: var(--muted);
-  margin: 0;
-}
-
-.calendar-report-list {
-  display: grid;
-  gap: 10px;
-}
-
-.calendar-report-item {
-  padding: 15px;
-  border: 1px solid #e3ebf3;
-  border-radius: 10px;
-  background: #fbfdff;
-}
-
-.calendar-report-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 9px;
-}
-
-.calendar-report-heading b {
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.calendar-report-item > p {
-  margin: 5px 0;
-  font-size: 10px;
-  color: #60738a;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.calendar-report-item a {
-  display: inline-block;
-  margin-top: 7px;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-@media (max-width: 650px) {
-  .admin-calendar-panel {
-    padding: 15px 10px;
-  }
-
-  .admin-calendar-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .admin-calendar-controls {
-    width: 100%;
-  }
-
-  .admin-calendar-controls button:last-child {
-    margin-left: auto;
-  }
-
-  #adminCalendarGrid {
-    gap: 3px;
-  }
-
-  .calendar-day {
-    min-height: 55px;
-    padding: 6px 2px;
-    border-radius: 6px;
-  }
-
-  .calendar-day-number {
-    font-size: 10px;
-  }
-
-  .calendar-report-count {
-    font-size: 7px;
-    padding: 2px 3px;
-  }
-
-  .calendar-weekday {
-    font-size: 8px;
-    padding: 7px 0;
-  }
-
-  .calendar-report-heading {
-    flex-direction: column;
-    gap: 6px;
-  }
-}
-
-@media (max-width: 380px) {
-  .calendar-day {
-    min-height: 48px;
-  }
-
-  .calendar-report-count {
-    font-size: 6px;
-  }
-}
-
-/* =========================================
-   FINDR MAIN INTERFACE - BLUE NAVIGATION THEME
-   Authentication screens remain unchanged.
-========================================= */
-
-:root {
-  --navy: #082b55;
-  --blue: #1768d2;
-  --cyan: #13b8c5;
-  --ink: #173451;
-  --muted: #657d96;
-  --pale: #eef5fc;
-  --line: #d9e6f2;
-  --white: #ffffff;
-  --shadow: 0 12px 32px rgba(8, 43, 85, 0.09);
-}
-
-#appView {
-  min-height: 100vh;
-  background: #f1f6fc;
-}
-
-#appView .topbar {
-  background: #082b55;
-  border-bottom: 1px solid #174a7c;
-  box-shadow: 0 5px 20px rgba(8, 43, 85, 0.13);
-}
-
-#appView .topbar .brand {
-  color: #ffffff;
-}
-
-#appView .topbar .brand small {
-  color: #b9d8f5;
-}
-
-#appView .topbar .brand-mark {
-  background: linear-gradient(135deg, #16c5ce, #1675db);
-}
-
-#appView .nav-link {
-  color: #d8e9fb;
-}
-
-#appView .nav-link.active {
-  color: #5de3e5;
-  border-bottom-color: #5de3e5;
-}
-
-#appView .user-badge {
-  color: #c6dcf1;
-}
-
-#appView .page {
-  background: transparent;
-}
-
-#appView .hero {
-  background:
-    radial-gradient(circle at 90% 10%, #1a82c7 0, transparent 35%),
-    linear-gradient(120deg, #082b55, #105b9c 65%, #087f9d);
-  color: #ffffff;
-  box-shadow: 0 18px 45px rgba(8, 43, 85, 0.15);
-  position: relative;
-  overflow: hidden;
-}
-
-#appView .hero:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.12;
+/* Findr enhancement pack: rules, report calendar, theme and supplied login artwork */
+.auth-shell {
   background-image:
-    linear-gradient(#ffffff 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-#appView .hero-copy,
-#appView .hero-preview {
-  position: relative;
-  z-index: 1;
-}
-
-#appView .hero h1 {
-  color: #ffffff;
-}
-
-#appView .hero-copy p {
-  color: #d2e6f8;
-}
-
-#appView .hero .eyebrow {
-  color: #64e2e5;
-}
-
-#appView .hero .text-button {
-  color: #bdefff;
-}
-
-#appView .quick-card {
-  border-color: #d8e6f3;
-  background: #ffffff;
-  box-shadow: 0 7px 22px rgba(8, 43, 85, 0.045);
-}
-
-#appView .quick-card:hover {
-  border-color: #50b8dc;
-  box-shadow: 0 13px 28px rgba(8, 75, 130, 0.12);
-}
-
-#appView .btn.primary {
-  background: linear-gradient(110deg, #1673df, #0754ad);
-}
-
-#appView .cta {
-  background: linear-gradient(110deg, #082b55, #1266a6, #0796a9);
-  box-shadow: 0 12px 28px rgba(8, 43, 85, 0.15);
-}
-
-#appView .floor-sidebar,
-#appView .room-details,
-#appView .admin-calendar-panel,
-#appView .admin-reports-list {
-  background: #ffffff;
-  border-color: #d9e6f2;
-  box-shadow: 0 8px 25px rgba(8, 43, 85, 0.055);
-}
-
-#appView .floor-button.active {
-  background: #dceeff;
-  color: #0758ad;
-}
-
-#appView .building-map-shell {
-  background: linear-gradient(145deg, #082f60, #07558b);
-  border: 1px solid #0e6ba0;
-  box-shadow: 0 15px 35px rgba(8, 43, 85, 0.15);
-}
-
-#appView #roomGrid.room-grid {
-  background-color: #edf5fc;
-  background-image:
-    linear-gradient(#d9e7f4 1px, transparent 1px),
-    linear-gradient(90deg, #d9e7f4 1px, transparent 1px);
-}
-
-#appView .plan-side-zone,
-#appView .plan-rooms-row,
-#appView .plan-hallway {
-  background: #ffffff;
-  border-color: #a9c7e2;
-}
-
-#appView .plan-room.classroom {
-  background: #dcecff;
-  color: #14518d;
-  border-color: #9fc3e8;
-}
-
-#appView .plan-room.lab {
-  background: #d8f4f4;
-  color: #087b85;
-  border-color: #8bd4d9;
-}
-
-#appView .plan-room.office {
-  background: #eae5ff;
-  color: #6547a0;
-  border-color: #c5b6ec;
-}
-
-#appView .plan-room.facility,
-#appView .plan-side-marker {
-  background: #fff0e4;
-  color: #985c2e;
-  border-color: #edc49e;
-}
-
-#appView .plan-room.selected,
-#appView .plan-side-marker.selected {
-  background: #baf1f2;
-  color: #075e72;
-  border: 2px solid #0ba9bd;
-}
-
-#appView .directory-tile {
-  background: linear-gradient(145deg, #ffffff, #f0f6fd);
-  border-color: #d6e5f3;
-}
-
-#appView .directory-tile:hover {
-  border-color: #3a9bd7;
-}
-
-#appView .directory-filter.active {
-  background: #0b4d8e;
-  border-color: #0b4d8e;
-}
-
-#appView .navigation-guide {
-  background: #edf6ff;
-  border-color: #c9e1f5;
-}
-
-#appView .status-pill {
-  background: #e1f6ec;
-  color: #18764b;
-}
-
-#appView .priority-pill.high,
-#appView .priority-pill.urgent {
-  background: #ffebe8;
-  color: #b83232;
-}
-
-@media (max-width: 850px) {
-  #appView .topbar nav {
-    background: #082b55;
-  }
-}
-
-/* ==========================================
-   FINDR - NAVY BLUE NAVIGATION BACKGROUND
-   Main application only
-========================================== */
-
-#appView {
-  min-height: 100vh;
-  background-color: #061b38;
-  background-image:
-    radial-gradient(
-      circle at 12% 18%,
-      rgba(20, 119, 207, 0.22),
-      transparent 30%
-    ),
-    radial-gradient(
-      circle at 88% 75%,
-      rgba(13, 174, 194, 0.12),
-      transparent 28%
-    ),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0px,
-      transparent 39px,
-      rgba(113, 179, 232, 0.055) 40px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0px,
-      transparent 39px,
-      rgba(113, 179, 232, 0.055) 40px
-    );
-  color: #eaf4ff;
-}
-
-#appView .page {
-  background: transparent;
-  color: #eaf4ff;
-}
-
-#appView .page-title h1,
-#appView .section-heading h2,
-#appView .page h2,
-#appView .page h3 {
-  color: #f2f8ff;
-}
-
-#appView .page .muted,
-#appView .page-title p {
-  color: #a9c1dc;
-}
-
-#appView .topbar {
-  background: rgba(4, 21, 46, 0.96);
-  border-bottom: 1px solid #24476e;
-}
-
-#appView .topbar .brand {
-  color: #ffffff;
-}
-
-#appView .topbar .brand small {
-  color: #a9c9e9;
-}
-
-#appView .nav-link {
-  color: #c5d9ef;
-}
-
-#appView .nav-link.active {
-  color: #56dce5;
-  border-bottom-color: #56dce5;
-}
-
-#appView .floor-sidebar,
-#appView .room-details,
-#appView .quick-card,
-#appView .directory-tile,
-#appView .report-card,
-#appView .admin-calendar-panel,
-#appView .admin-reports-list {
-  background: #102c50;
-  color: #edf6ff;
-  border: 1px solid #294b70;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
-}
-
-#appView .floor-button {
-  background: #16385f;
-  color: #dcecff;
-}
-
-#appView .floor-button.active {
-  background: #1766a4;
-  color: #ffffff;
-}
-
-#appView .building-map-shell {
-  background: linear-gradient(145deg, #04172f, #082e59, #06476c);
-  border-color: #28628e;
-}
-
-#appView .navigation-guide {
-  background: #153d62;
-  color: #e6f4ff;
-  border-color: #32658d;
-}
-
-#appView .navigation-guide p {
-  color: #c4d9ed;
-}
-
-#appView .directory-tile:hover,
-#appView .quick-card:hover {
-  border-color: #37c9d7;
-  transform: translateY(-2px);
-}
-
-#appView input,
-#appView select,
-#appView textarea {
-  background: #f8fbff;
-  color: #142d49;
-}
-
-#appView .hero {
-  background:
-    radial-gradient(
-      circle at 90% 10%,
-      rgba(26, 151, 201, 0.5),
-      transparent 35%
-    ),
-    linear-gradient(120deg, #061b38, #0a3d70, #075b78);
-  color: #ffffff;
-}
-
-#appView .hero h1,
-#appView .hero h2 {
-  color: #ffffff;
-}
-
-#appView .hero-copy p {
-  color: #d1e4f7;
-}
-
-#appView .cta {
-  background: linear-gradient(110deg, #082b55, #075b87, #087d91);
-}
-
-@media (max-width: 850px) {
-  #appView .topbar nav {
-    background: #061b38;
-  }
-}
-
-/* Center the two Quick Access buttons */
-#appView .quick-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 220px));
-  justify-content: center;
-  gap: 18px;
-  max-width: 460px;
-  margin: 24px auto 0;
-}
-
-#appView .quick-card {
-  width: 100%;
-  min-height: 150px;
-}
-
-/* Keep the two buttons centered on smaller screens */
-@media (max-width: 520px) {
-  #appView .quick-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 460px;
-    margin-inline: auto;
-  }
-}
-
-/* =========================================
-   FINDR CAMPUS ROUTE SIMULATOR
-   ========================================= */
-#authView.auth-shell {
-  background-image:
-    linear-gradient(115deg, rgba(3, 22, 55, 0.48), rgba(4, 49, 84, 0.2)),
-    url("/images/Loginbg.png");
+    linear-gradient(120deg, rgba(3, 20, 54, 0.78), rgba(4, 56, 112, 0.52)),
+    url("../login-background.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  background-attachment: fixed;
 }
-#authView .auth-panel {
-  background: transparent;
+.auth-shell:before,
+.auth-shell:after {
+  opacity: 0.35;
 }
-#authView .auth-intro {
-  color: #fff;
-  text-shadow: 0 2px 14px rgba(0, 15, 40, 0.45);
-}
-#authView .auth-intro p,
-#authView .auth-intro .eyebrow {
-  color: #d6efff;
-}
-#authView .auth-intro .brand {
-  color: #fff;
-}
-#authView .auth-card-wrap > .muted,
-#authView .auth-card-wrap > p.muted {
-  color: #dbeaf7;
-}
-
-#appView .campus-page {
-  max-width: 1320px;
-}
-.campus-title-row {
-  align-items: flex-start;
-  gap: 20px;
-}
-.campus-title-row h1 {
-  margin: 8px 0;
-}
-.campus-intro-strip {
+.rules-tabs {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 18px;
-  margin: 22px 0;
-  border: 1px solid rgba(76, 198, 224, 0.34);
-  border-radius: 14px;
-  background: rgba(15, 54, 88, 0.82);
+  gap: 9px;
+  margin: 22px 0 18px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
 }
-.campus-start-dot {
-  width: 12px;
-  height: 12px;
-  flex: 0 0 12px;
-  border-radius: 50%;
-  background: #55e2b0;
-  box-shadow: 0 0 0 5px rgba(85, 226, 176, 0.14);
+.rules-tab {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 11px 18px;
+  background: #fff;
+  color: #526174;
+  font-weight: 700;
+  font-size: 12px;
 }
-.campus-intro-strip b,
-.campus-intro-strip small {
-  display: block;
+.rules-tab.active {
+  background: #0b3768;
+  color: #fff;
+  border-color: #0b3768;
 }
-.campus-intro-strip small {
-  color: #a9c6df;
-  margin-top: 3px;
-}
-.campus-map-card,
-.campus-route-instructions {
-  border: 1px solid #2b557b;
-  border-radius: 18px;
-  background: rgba(10, 36, 67, 0.94);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
-}
-.campus-map-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 20px 22px 12px;
-}
-.campus-map-heading h2 {
-  margin: 4px 0 0;
-}
-.campus-map-tag {
-  color: #78f0e7;
-  border: 1px solid rgba(85, 225, 224, 0.4);
-  background: rgba(20, 185, 200, 0.1);
-  padding: 7px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-}
-.campus-map-scroll {
-  width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  padding: 0 14px;
-}
-.campus-map-svg {
-  display: block;
-  width: 100%;
-  min-width: 680px;
-  height: auto;
+.important-notice {
+  padding: 22px 24px;
+  border: 1px solid #e7a33c;
+  border-left: 6px solid #e69a24;
   border-radius: 12px;
+  background: linear-gradient(110deg, #fff7e7, #fffdf7);
+  color: #69420b;
+  margin-bottom: 18px;
 }
-.campus-map-ground {
-  fill: #f7fbff;
-  stroke: #9fb8cc;
-  stroke-width: 2;
-}
-.campus-landmark rect {
-  fill: #edf3f8;
-  stroke: #7f96aa;
-  stroke-width: 2;
-}
-.campus-landmark text {
-  fill: #344b60;
-  font:
-    14px Arial,
-    sans-serif;
-}
-.campus-landmark.cics-landmark rect {
-  fill: #d9fbff;
-  stroke: #09a9c5;
-  stroke-width: 4;
-}
-.campus-landmark.cics-landmark text {
-  fill: #07516d;
-  font-weight: 800;
-}
-.campus-landmark .cics-caption {
+.important-notice > span {
   font-size: 10px;
-  letter-spacing: 1.4px;
+  letter-spacing: 0.13em;
+  font-weight: 900;
+  color: #a65c0a;
 }
-.campus-route-path {
-  fill: none;
-  stroke: #a9bac8;
-  stroke-width: 13;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.62;
-  stroke-dasharray: 5 13;
-  transition:
-    stroke 0.2s ease,
-    opacity 0.2s ease,
-    stroke-width 0.2s ease;
+.important-notice h2 {
+  font-size: clamp(18px, 2.5vw, 25px);
+  line-height: 1.4;
+  margin: 10px 0 0;
+  color: #593b12;
 }
-.campus-route-path.active {
-  stroke: #08bed0;
-  stroke-width: 10;
-  opacity: 1;
-  stroke-dasharray: none;
-  filter: drop-shadow(0 0 5px rgba(8, 190, 208, 0.55));
-}
-.campus-gate path {
-  stroke: #0a966f;
-  stroke-width: 8;
-  stroke-linecap: round;
-}
-.campus-gate text {
-  fill: #087e62;
-  font:
-    bold 13px Arial,
-    sans-serif;
-  letter-spacing: 0.8px;
-}
-.campus-exit-label {
-  fill: #6b7d8d;
-  font:
-    bold 12px Arial,
-    sans-serif;
-}
-.campus-north text {
-  fill: #52697d;
-  font:
-    bold 13px Arial,
-    sans-serif;
-}
-.campus-north path {
-  fill: none;
-  stroke: #52697d;
-  stroke-width: 2;
-}
-.campus-walker circle,
-.campus-walker path {
-  fill: #ffbf47;
-  stroke: #8a5700;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.campus-walker {
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-}
-.campus-map-note {
-  margin: 0;
-  padding: 10px 18px 16px;
-  color: #a9c1d8;
-  font-size: 11px;
-}
-.campus-route-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
-  margin-top: 18px;
-  align-items: stretch;
-}
-.campus-route-choice {
-  padding: 18px;
-  border: 1px solid #294f74;
-  border-radius: 16px;
-  background: rgba(12, 43, 76, 0.8);
-}
-.campus-route-buttons {
+.rules-list {
   display: grid;
   gap: 10px;
-  margin-top: 12px;
+  padding-left: 24px;
+  max-width: 950px;
 }
-.campus-route-button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 14px;
-  text-align: left;
-  border: 1px solid #355c80;
-  border-radius: 12px;
-  background: #102f53;
-  color: #eaf5ff;
-  cursor: pointer;
-  transition: 0.18s ease;
-}
-.campus-route-button:hover,
-.campus-route-button.selected {
-  border-color: #28c9d8;
-  background: #12456b;
-  box-shadow: 0 0 0 2px rgba(40, 201, 216, 0.12);
-}
-.route-number {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border-radius: 10px;
-  color: #72e7e8;
-  background: rgba(20, 185, 200, 0.14);
-  font-weight: 800;
-}
-.campus-route-button b,
-.campus-route-button small {
-  display: block;
-}
-.campus-route-button small {
-  margin-top: 4px;
-  color: #afc7dd;
-  font-size: 11px;
-  line-height: 1.4;
-}
-.campus-route-instructions {
-  padding: 18px;
-}
-.campus-instruction-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.campus-instruction-top b {
-  color: #f1f8ff;
-}
-#campusRouteStatus {
-  color: #66dfd9;
-  font-size: 11px;
-  font-weight: 800;
-}
-#campusRouteDescription {
-  color: #bdd1e4;
+.rules-list li,
+.toilet-rule-card li {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: #334b63;
   font-size: 13px;
   line-height: 1.65;
 }
-#campusRouteSteps {
-  color: #d8e8f6;
+.toilet-rules-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.toilet-rule-card {
+  padding: 19px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fff;
+}
+.toilet-rule-card h2 {
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+.toilet-rule-card ol {
   padding-left: 22px;
-  font-size: 12px;
-  line-height: 1.8;
-}
-.campus-simulation-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 8px;
-  margin-top: 16px;
 }
-.campus-simulation-actions button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.toilet-rule-card.dos h2 {
+  color: #16835d;
 }
-@media (max-width: 850px) {
-  .campus-route-controls {
+.toilet-rule-card.donts h2 {
+  color: #bd4545;
+}
+.contact-section {
+  margin: 55px 0 10px;
+}
+.contact-section h2 {
+  font-size: 27px;
+  margin: 8px 0;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+.contact-grid article {
+  display: grid;
+  gap: 7px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.contact-grid article > span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #e9f3ff;
+  color: #1765c5;
+  font-weight: 900;
+}
+.contact-grid b {
+  font-size: 13px;
+}
+.contact-grid small {
+  font-size: 10px;
+  color: #8292a5;
+}
+.admin-calendar-card {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.calendar-heading h3 {
+  font-size: 20px;
+  margin: 5px 0 0;
+}
+.calendar-controls {
+  display: flex;
+  gap: 6px;
+}
+.calendar-controls button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: #27445f;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.calendar-controls button:hover {
+  background: #eaf4ff;
+}
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.calendar-weekdays {
+  margin-bottom: 6px;
+}
+.calendar-weekdays span {
+  text-align: center;
+  padding: 7px 0;
+  color: #8191a5;
+  font-size: 10px;
+  font-weight: 800;
+}
+.calendar-day {
+  position: relative;
+  min-height: 48px;
+  border: 1px solid #e7edf4;
+  border-radius: 8px;
+  background: #fbfdff;
+  color: #314a63;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+.calendar-day.outside-month {
+  opacity: 0.38;
+}
+.calendar-day.today {
+  border-color: #1684d7;
+  font-weight: 900;
+}
+.calendar-day.selected {
+  background: #e5f4ff;
+  border: 2px solid #1873c9;
+  color: #0b4e91;
+}
+.calendar-day i {
+  position: absolute;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #18a6a9;
+}
+.calendar-day-reports {
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.calendar-day-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 9px;
+  font-size: 12px;
+}
+.calendar-day-heading span {
+  color: #718096;
+  font-size: 10px;
+}
+.calendar-report-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf1f5;
+  font-size: 11px;
+}
+.calendar-report-item p {
+  font-size: 10px;
+  color: #6c7e91;
+  margin: 4px 0;
+}
+.calendar-report-item small {
+  color: #8292a5;
+  font-size: 9px;
+}
+.calendar-empty {
+  padding: 14px 0;
+  font-size: 12px;
+}
+body.light-theme {
+  background: #f4f7fb;
+  color: #172d46;
+}
+body.light-theme .topbar {
+  background: #fff;
+  box-shadow: 0 3px 16px #15395c0b;
+}
+body.light-theme .hero {
+  background: linear-gradient(110deg, #fff, #e8f3fb);
+}
+body.light-theme .quick-card,
+body.light-theme .floor-sidebar,
+body.light-theme .room-details,
+body.light-theme .admin-reports-list,
+body.light-theme .admin-report-summary > div {
+  background: #fff;
+  color: #172d46;
+}
+body.light-theme .floor-button {
+  background: #f4f8fc;
+  color: #40566e;
+}
+body.light-theme .floor-button.active {
+  background: #dceeff;
+  color: #0757a7;
+}
+body.light-theme .directory-tile {
+  background: linear-gradient(150deg, #fff, #edf4fb);
+}
+body.light-theme .directory-floor-heading b {
+  color: #173a5d;
+}
+body.light-theme .directory-filter {
+  background: #fff;
+  color: #40566e;
+}
+body.light-theme .directory-filter.active {
+  background: #0b3768;
+  color: #fff;
+}
+body.light-theme .admin-calendar-card,
+body.light-theme .toilet-rule-card,
+body.light-theme .rules-list li,
+body.light-theme .contact-grid article {
+  background: #fff;
+  color: #263f59;
+}
+body.light-theme .calendar-day {
+  background: #f7fbff;
+  color: #27445f;
+}
+body.light-theme .calendar-day.selected {
+  background: #dcefff;
+}
+body.light-theme .calendar-controls button {
+  background: #fff;
+}
+body.light-theme .important-notice {
+  background: #fff5df;
+}
+body.light-theme .report-card,
+body.light-theme .form-card {
+  background: #fff;
+}
+body.light-theme .admin-report-table th {
+  background: #eaf1f8;
+  color: #425c76;
+}
+body.light-theme .admin-report-table td {
+  border-color: #e4ebf2;
+  color: #29435e;
+}
+body.light-theme .map-page .floor-sidebar {
+  background: #fff;
+}
+body.light-theme .map-label,
+body.light-theme .map-page-heading {
+  color: #183a5b;
+}
+body.light-theme .map-hint {
+  color: #607b96;
+}
+body.light-theme .theme-toggle {
+  font-weight: 800;
+  color: #1764b3;
+}
+@media (max-width: 760px) {
+  .toilet-rules-grid {
     grid-template-columns: 1fr;
   }
-  .campus-title-row {
+  .contact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-calendar-card {
+    padding: 13px;
+  }
+  .calendar-day {
+    min-height: 40px;
+  }
+  .calendar-weekdays span {
+    font-size: 9px;
+  }
+}
+@media (max-width: 520px) {
+  .rules-tabs {
+    position: sticky;
+    top: 76px;
+    background: #fff;
+    padding: 8px 0;
+    z-index: 4;
+  }
+  .rules-tab {
+    flex: 1;
+  }
+  .important-notice {
+    padding: 17px;
+  }
+  .rules-list {
+    padding-left: 20px;
+  }
+  .calendar-day {
+    min-height: 36px;
+    font-size: 11px;
+  }
+  .calendar-controls button {
+    padding: 7px 9px;
+  }
+  .calendar-heading h3 {
+    font-size: 17px;
+  }
+  .calendar-report-item {
     flex-direction: column;
   }
-}
-@media (max-width: 600px) {
-  #authView.auth-shell {
-    background-attachment: scroll;
+  .contact-grid {
+    gap: 8px;
   }
-  .campus-page {
-    padding-left: 4% !important;
-    padding-right: 4% !important;
-  }
-  .campus-map-heading {
-    padding: 16px 14px 10px;
-  }
-  .campus-map-scroll {
-    padding: 0 8px;
-  }
-  .campus-map-svg {
-    min-width: 640px;
-  }
-  .campus-map-note {
-    line-height: 1.5;
-  }
-  .campus-simulation-actions {
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  .campus-simulation-actions button {
-    width: 100%;
+  .contact-grid article {
+    padding: 13px;
   }
 }
-
-/* Mobile viewport containment: prevent the app background and content from splitting. */
-html,
-body {
-  width: 100%;
-  min-height: 100%;
+body.dark-theme {
+  background: #061b34;
+  color: #e4eef8;
+  --ink: #e4eef8;
+  --muted: #a6bbd0;
+  --line: #24415f;
+  --pale: #102b49;
+  --white: #0d2947;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
 }
-body {
-  overflow-x: hidden;
+body.dark-theme .topbar {
+  background: #071f3bed;
+  border-color: #23415f;
 }
-#appView {
-  width: 100%;
-  min-height: 100svh;
-  overflow-x: clip;
+body.dark-theme .brand,
+body.dark-theme .nav-link,
+body.dark-theme .user-badge {
+  color: #d8e9fa;
 }
-#appView main,
-#appView .page {
-  min-width: 0;
-  max-width: 100%;
+body.dark-theme .nav-link.active {
+  color: #65cce4;
 }
-#appView .map-page,
-#appView .destination-directory-page {
-  overflow-x: hidden;
+body.dark-theme .hero {
+  background: linear-gradient(110deg, #0b3156, #10466a);
+  color: #eef7ff;
 }
-#appView .map-layout,
-#appView .map-content,
-#appView .building-map-shell,
-#appView .room-details,
-#appView .directory-results {
-  min-width: 0;
-  max-width: 100%;
+body.dark-theme .hero-copy p,
+body.dark-theme .quick-card small,
+body.dark-theme .muted {
+  color: #a9bfd4;
 }
-#appView .building-map-shell {
-  overflow: hidden;
+body.dark-theme .hero-preview,
+body.dark-theme .quick-card,
+body.dark-theme .floor-sidebar,
+body.dark-theme .room-details,
+body.dark-theme .admin-calendar-card,
+body.dark-theme .admin-reports-list,
+body.dark-theme .admin-report-summary > div,
+body.dark-theme .report-card,
+body.dark-theme .form-card,
+body.dark-theme .toilet-rule-card,
+body.dark-theme .rules-list li,
+body.dark-theme .contact-grid article {
+  background: #0d2947;
+  border-color: #294966;
+  color: #e4eef8;
 }
-#appView .floor-diagram {
-  max-width: 100%;
+body.dark-theme .mini-grid span,
+body.dark-theme .floor-button,
+body.dark-theme .directory-filter,
+body.dark-theme .calendar-day,
+body.dark-theme .calendar-controls button {
+  background: #153756;
+  border-color: #315575;
+  color: #d9eafa;
 }
-@media (max-width: 560px) {
-  #appView .page {
-    padding-left: 4%;
-    padding-right: 4%;
-  }
-  #appView .map-page-heading,
-  #appView .directory-title-row {
-    min-width: 0;
-  }
-  #appView .map-search-box {
-    width: 100%;
-    max-width: 100%;
-  }
-  #appView .map-search-box input {
-    min-width: 0;
-    width: 100%;
-  }
-  #appView .floor-sidebar {
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-  }
-  #appView .floor-sidebar #floorList {
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  #appView .building-map-shell {
-    width: 100%;
-  }
-  #appView #roomGrid {
-    min-width: 0;
+body.dark-theme .floor-button.active,
+body.dark-theme .directory-filter.active {
+  background: #1260a7;
+  color: #fff;
+}
+body.dark-theme .directory-tile {
+  background: linear-gradient(150deg, #103454, #0b2946);
+  border-color: #2b4d6c;
+  color: #e2effb;
+}
+body.dark-theme .directory-floor-heading b,
+body.dark-theme .directory-tile b,
+body.dark-theme .section-heading h2,
+body.dark-theme .directory-title-row h1,
+body.dark-theme .map-label h2,
+body.dark-theme .rules-page h1 {
+  color: #e4eef8;
+}
+body.dark-theme input,
+body.dark-theme select,
+body.dark-theme textarea {
+  background: #09223d;
+  border-color: #31516f;
+  color: #e4eef8;
+}
+body.dark-theme .important-notice {
+  background: #4a3519;
+  border-color: #b9822e;
+  color: #ffedc8;
+}
+body.dark-theme .important-notice h2 {
+  color: #ffedc8;
+}
+body.dark-theme .rules-tab {
+  background: #102e4d;
+  border-color: #31516f;
+  color: #d6e8f8;
+}
+body.dark-theme .rules-tab.active {
+  background: #1765a6;
+  color: #fff;
+}
+body.dark-theme .contact-grid article > span {
+  background: #163f66;
+  color: #7ec9f2;
+}
+body.dark-theme .calendar-day.selected {
+  background: #164a78;
+  border-color: #4da7e8;
+  color: #fff;
+}
+body.dark-theme .calendar-day.today {
+  border-color: #39b4df;
+}
+body.dark-theme .calendar-report-item,
+body.dark-theme .admin-report-table td {
+  border-color: #29445f;
+  color: #dceafa;
+}
+body.dark-theme .admin-report-table th {
+  background: #153553;
+  color: #c1d5e8;
+}
+body.dark-theme .admin-report-table td small,
+body.dark-theme .calendar-report-item p,
+body.dark-theme .calendar-report-item small {
+  color: #a6bbd0;
+}
+body.dark-theme .directory-empty,
+body.dark-theme .rules-empty-state {
+  background: #0d2947;
+  border-color: #294966;
+  color: #d9eafa;
+}
+body.dark-theme .directory-empty b,
+body.dark-theme .rules-empty-state h2 {
+  color: #e4eef8;
+}
+body.dark-theme .navigation-guide {
+  background: #123451;
+  border-color: #315675;
+  color: #e2effb;
+}
+body.dark-theme .room-details-content p {
+  color: #a6bbd0;
+}
+body.dark-theme .report-row {
+  border-color: #294966;
+}
+body.dark-theme .theme-toggle {
+  color: #8bd7ed;
+}
+body.dark-theme .rules-tabs {
+  background: transparent;
+}
+@media (max-width: 850px) {
+  body.dark-theme .topbar nav {
+    background: #071f3b;
   }
 }
