@@ -2616,7 +2616,7 @@ footer span {
 .auth-shell {
   background-image:
     linear-gradient(120deg, rgba(3, 20, 54, 0.78), rgba(4, 56, 112, 0.52)),
-    url("../login-background.png");
+    url("../Loginbg.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
