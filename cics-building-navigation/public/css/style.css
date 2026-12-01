@@ -4041,3 +4041,96 @@ body.dark-theme .contact-grid article small a {
     padding: 14px 10px;
   }
 }
+
+/* Mobile building-map fix: keep the floor-plan background attached to the
+   full-width diagram while the diagram scrolls inside the phone-sized frame. */
+@media (max-width: 850px) {
+  #roomGrid.room-grid {
+    background: transparent;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-radius: 4px;
+  }
+
+  #roomGrid.room-grid .floor-diagram {
+    width: max-content;
+    min-width: 620px;
+    max-width: none;
+    box-sizing: border-box;
+    background-color: #f8fbfe;
+    background-image:
+      linear-gradient(#e6eef5 1px, transparent 1px),
+      linear-gradient(90deg, #e6eef5 1px, transparent 1px);
+    background-size: 12px 12px;
+    background-repeat: repeat;
+  }
+
+  .building-map-shell {
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+}
+
+/* Final mobile width/background alignment correction based on the supplied screenshot. */
+@media (max-width: 850px) {
+  html,
+  body {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  #roomGrid.room-grid {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    background: transparent;
+    border-radius: 8px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  #roomGrid.room-grid .floor-diagram {
+    display: block;
+    width: 620px;
+    min-width: 620px;
+    max-width: none;
+    box-sizing: border-box;
+    background-color: #f8fbfe;
+    background-image:
+      linear-gradient(#e6eef5 1px, transparent 1px),
+      linear-gradient(90deg, #e6eef5 1px, transparent 1px);
+    background-size: 12px 12px;
+    background-repeat: repeat;
+    background-position: top left;
+  }
+
+  .building-map-shell {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  footer {
+    display: grid;
+    width: 100vw;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+    margin-left: calc(50% - 50vw);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
