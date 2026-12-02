@@ -4134,3 +4134,41 @@ body.dark-theme .contact-grid article small a {
     gap: 18px;
   }
 }
+
+/* Fix toilet/facility label visibility in light and dark mode */
+
+/* Light mode */
+body.light-theme .plan-side-marker,
+body.light-theme .plan-side-marker b,
+body.light-theme .plan-side-marker .plan-room-icon {
+  color: #75451f !important;
+}
+
+body.light-theme .plan-side-marker {
+  background: #fff4e9;
+  border-color: #efc49e;
+}
+
+/* Dark mode */
+body.dark-theme .plan-side-marker,
+body.dark-theme .plan-side-marker b,
+body.dark-theme .plan-side-marker .plan-room-icon {
+  color: #eaf4ff !important;
+}
+
+body.dark-theme .plan-side-marker {
+  background: #153756 !important;
+  border-color: #416482 !important;
+}
+
+/* Keep selected toilet/facility labels readable */
+body.light-theme .plan-side-marker.selected,
+body.dark-theme .plan-side-marker.selected {
+  background: #c9f6fb !important;
+  color: #087d91 !important;
+}
+
+body.light-theme .plan-side-marker.selected b,
+body.dark-theme .plan-side-marker.selected b {
+  color: #087d91 !important;
+}
