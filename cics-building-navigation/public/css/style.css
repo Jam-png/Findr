@@ -4202,7 +4202,7 @@ body.dark-theme::before {
       rgba(6, 39, 71, 0.35),
       rgba(6, 39, 71, 0.35)
     ),
-    url("../images/Loginbg.png") center / cover no-repeat;
+    url("../image/Loginbg.png") center / cover no-repeat;
 
   filter: blur(7px);
   pointer-events: none;
