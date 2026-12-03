@@ -2881,7 +2881,9 @@ body.light-theme .topbar {
   box-shadow: 0 3px 16px #15395c0b;
 }
 body.light-theme .hero {
-  background: linear-gradient(110deg, #fff, #e8f3fb);
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 body.light-theme .quick-card,
 body.light-theme .floor-sidebar,
