@@ -4190,21 +4190,21 @@ body.dark-theme {
   isolation: isolate;
 }
 
-/* Force background image to show in both themes */
-body.light-theme,
-body.dark-theme {
-  background: transparent !important;
-}
-
 body.light-theme::before,
 body.dark-theme::before {
   content: "";
   position: fixed;
-  inset: -15px;
+  inset: -10px;
   z-index: -1;
-  background: url("../image/Loginbg.png") center / cover no-repeat;
-  filter: blur(8px);
-  transform: scale(1.03);
+
+  background:
+    linear-gradient(
+      rgba(6, 39, 71, 0.35),
+      rgba(6, 39, 71, 0.35)
+    ),
+    url("../image/Loginbg.png") center / cover no-repeat;
+
+  filter: blur(7px);
   pointer-events: none;
 }
 
@@ -4268,17 +4268,20 @@ body.dark-theme {
   position: relative;
 }
 
-body::before {
+/* Force background image to show in both themes */
+body.light-theme,
+body.dark-theme {
+  background: transparent !important;
+}
+
+body.light-theme::before,
+body.dark-theme::before {
   content: "";
   position: fixed;
-  inset: -10px;
+  inset: -15px;
   z-index: -1;
-  background-image:
-    linear-gradient(rgba(6, 39, 71, 0.30), rgba(6, 39, 71, 0.30)),
-    url("Loginbg.png");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background: url("../image/Loginbg.png") center / cover no-repeat;
   filter: blur(8px);
+  transform: scale(1.03);
   pointer-events: none;
 }
