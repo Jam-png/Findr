@@ -4185,29 +4185,58 @@ body.dark-theme .plan-side-marker.selected b {
    BLURRED BACKGROUND - BOTH THEMES
 ================================= */
 
+html {
+  min-height: 100%;
+  background: transparent !important;
+}
+
+body,
 body.light-theme,
 body.dark-theme {
+  min-height: 100vh;
   background: transparent !important;
   position: relative;
   isolation: isolate;
 }
 
+/* Shared background blur */
 body.light-theme::before,
 body.dark-theme::before {
   content: "";
   position: fixed;
-  inset: -10px;
+  inset: -15px;
   z-index: -1;
+  filter: blur(8px);
+  transform: scale(1.03);
+  pointer-events: none;
+}
 
+/* LIGHT MODE - LIGHT BLUE SHADE */
+body.light-theme::before {
+  background:
+    linear-gradient(
+      rgba(220, 239, 255, 0.72),
+      rgba(220, 239, 255, 0.72)
+    ),
+    url("../image/Loginbg.png") center / cover no-repeat;
+}
+
+/* DARK MODE - ORIGINAL DARK SHADE */
+body.dark-theme::before {
   background:
     linear-gradient(
       rgba(6, 39, 71, 0.35),
       rgba(6, 39, 71, 0.35)
     ),
     url("../image/Loginbg.png") center / cover no-repeat;
+}
 
-  filter: blur(7px);
-  pointer-events: none;
+/* Keep page backgrounds transparent in light mode */
+body.light-theme .auth-shell,
+body.light-theme .page,
+body.light-theme main,
+body.light-theme .main-content {
+  background-color: transparent !important;
 }
 
 /* =================================
@@ -4251,82 +4280,6 @@ body.dark-theme .report-card,
 body.dark-theme .form-card,
 body.dark-theme .directory-tile {
   background: rgba(13, 41, 71, 0.82) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-/* BLURRED BACKGROUND IMAGE */
-html {
-  min-height: 100%;
-  background: transparent !important;
-}
-
-body,
-body.light-theme,
-body.dark-theme {
-  min-height: 100vh;
-  background: transparent !important;
-  isolation: isolate;
-  position: relative;
-}
-
-/* Force background image to show in both themes */
-body.light-theme,
-body.dark-theme {
-  background: transparent !important;
-}
-
-body.light-theme::before,
-body.dark-theme::before {
-  content: "";
-  position: fixed;
-  inset: -15px;
-  z-index: -1;
-  background: url("../image/Loginbg.png") center / cover no-repeat;
-  filter: blur(8px);
-  transform: scale(1.03);
-  pointer-events: none;
-}
-
-/* Make page backgrounds transparent in light mode */
-body.light-theme,
-body.light-theme .auth-shell,
-body.light-theme .page,
-body.light-theme main,
-body.light-theme .main-content {
-  background-color: transparent !important;
-}
-
-/* bago to teh hehe */
-/* FIX: SHOW BLURRED BACKGROUND IN LIGHT MODE */
-body.light-theme {
-  background: transparent !important;
-  background-color: transparent !important;
-}
-
-/* Keep the dashboard page transparent */
-body.light-theme .page,
-body.light-theme main,
-body.light-theme .main-content {
-  background: transparent !important;
-  background-color: transparent !important;
-}
-
-/* Glass effect for dashboard sections */
-body.light-theme .hero,
-body.light-theme .quick-card,
-body.light-theme .floor-sidebar,
-body.light-theme .room-details,
-body.light-theme .admin-reports-list,
-body.light-theme .admin-report-summary > div,
-body.light-theme .admin-calendar-card,
-body.light-theme .toilet-rule-card,
-body.light-theme .rules-list li,
-body.light-theme .contact-grid article,
-body.light-theme .report-card,
-body.light-theme .form-card,
-body.light-theme .directory-tile {
-  background: rgba(255, 255, 255, 0.72) !important;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
