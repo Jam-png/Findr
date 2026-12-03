@@ -4286,7 +4286,11 @@ body.dark-theme::before {
   pointer-events: none;
 }
 
-/* Show the background image in light mode */
-body.light-theme .auth-shell {
-  background: transparent !important;
+/* Make page backgrounds transparent in light mode */
+body.light-theme,
+body.light-theme .auth-shell,
+body.light-theme .page,
+body.light-theme main,
+body.light-theme .main-content {
+  background-color: transparent !important;
 }
