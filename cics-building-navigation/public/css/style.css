@@ -2873,7 +2873,7 @@ footer span {
   font-size: 12px;
 }
 body.light-theme {
-  background: #f4f7fb;
+  background: transparent !important;
   color: #172d46;
 }
 body.light-theme .topbar {
@@ -4190,21 +4190,21 @@ body.dark-theme {
   isolation: isolate;
 }
 
+/* Force background image to show in both themes */
+body.light-theme,
+body.dark-theme {
+  background: transparent !important;
+}
+
 body.light-theme::before,
 body.dark-theme::before {
   content: "";
   position: fixed;
-  inset: -10px;
+  inset: -15px;
   z-index: -1;
-
-  background:
-    linear-gradient(
-      rgba(6, 39, 71, 0.35),
-      rgba(6, 39, 71, 0.35)
-    ),
-    url("../image/Loginbg.png") center / cover no-repeat;
-
-  filter: blur(7px);
+  background: url("../image/Loginbg.png") center / cover no-repeat;
+  filter: blur(8px);
+  transform: scale(1.03);
   pointer-events: none;
 }
 
