@@ -4252,3 +4252,33 @@ body.dark-theme .directory-tile {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
+
+/* BLURRED BACKGROUND IMAGE */
+html {
+  min-height: 100%;
+  background: transparent !important;
+}
+
+body,
+body.light-theme,
+body.dark-theme {
+  min-height: 100vh;
+  background: transparent !important;
+  isolation: isolate;
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10px;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(6, 39, 71, 0.30), rgba(6, 39, 71, 0.30)),
+    url("Loginbg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(8px);
+  pointer-events: none;
+}
