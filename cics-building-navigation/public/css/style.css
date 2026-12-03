@@ -4178,3 +4178,77 @@ body.light-theme .plan-side-marker.selected b,
 body.dark-theme .plan-side-marker.selected b {
   color: #087d91 !important;
 }
+
+/* =================================
+   BLURRED BACKGROUND - BOTH THEMES
+================================= */
+
+body.light-theme,
+body.dark-theme {
+  background: transparent !important;
+  position: relative;
+  isolation: isolate;
+}
+
+body.light-theme::before,
+body.dark-theme::before {
+  content: "";
+  position: fixed;
+  inset: -10px;
+  z-index: -1;
+
+  background:
+    linear-gradient(
+      rgba(6, 39, 71, 0.35),
+      rgba(6, 39, 71, 0.35)
+    ),
+    url("../images/Login.png") center / cover no-repeat;
+
+  filter: blur(7px);
+  pointer-events: none;
+}
+
+/* =================================
+   GLASS EFFECT - LIGHT MODE
+================================= */
+
+body.light-theme .hero,
+body.light-theme .quick-card,
+body.light-theme .floor-sidebar,
+body.light-theme .room-details,
+body.light-theme .admin-reports-list,
+body.light-theme .admin-report-summary > div,
+body.light-theme .admin-calendar-card,
+body.light-theme .toilet-rule-card,
+body.light-theme .rules-list li,
+body.light-theme .contact-grid article,
+body.light-theme .report-card,
+body.light-theme .form-card,
+body.light-theme .directory-tile {
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+
+/* =================================
+   GLASS EFFECT - DARK MODE
+================================= */
+
+body.dark-theme .hero,
+body.dark-theme .quick-card,
+body.dark-theme .floor-sidebar,
+body.dark-theme .room-details,
+body.dark-theme .admin-reports-list,
+body.dark-theme .admin-report-summary > div,
+body.dark-theme .admin-calendar-card,
+body.dark-theme .toilet-rule-card,
+body.dark-theme .rules-list li,
+body.dark-theme .contact-grid article,
+body.dark-theme .report-card,
+body.dark-theme .form-card,
+body.dark-theme .directory-tile {
+  background: rgba(13, 41, 71, 0.82) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
