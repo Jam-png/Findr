@@ -171,6 +171,7 @@ async function loadIntegrationStatus() {
 function applyTheme(theme) {
   const dark = theme === "dark";
   document.body.classList.toggle("dark-theme", dark);
+  document.body.classList.toggle("light-theme", !dark);
   ["#themeToggle", "#authThemeToggle"].forEach((selector) => {
     const button = $(selector);
     if (button) {
