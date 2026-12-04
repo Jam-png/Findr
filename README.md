@@ -1,157 +1,206 @@
-# Findr | CICS Building Guide
+# 🧭 Findr — CICS Building Guide
 
-**A Web-Based CICS Building Navigation and Reporting System**
+<p align="center">
+  <img src="https://img.shields.io/badge/Project-Findr-blue?style=for-the-badge&logo=googlemaps&logoColor=white" />
+  <img src="https://img.shields.io/badge/Platform-Web%20Based-00A86B?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Status-Developed-success?style=for-the-badge" />
+</p>
 
-Findr is a web-based navigation and reporting system designed to help students, faculty, and staff navigate the CICS building more easily. It provides an interactive building guide where users can search for rooms, locate facilities, explore floor layouts, and report issues or concerns within the building.
+<h3 align="center">📍 Find your way. Explore with ease. Report with confidence.</h3>
 
-The system also provides administrative features that allow authorized administrators to manage submitted reports and monitor reported concerns.
+<p align="center">
+  A smarter way to navigate the <b>CICS Building</b>.
+</p>
 
-## Features
+---
 
-### For Users
-- **User Authentication** – Register and log in using an email and password.
-- **Password Recovery** – Recover access to an account.
-- **Interactive Building Map** – Explore the CICS building through an interactive map.
-- **Room Directory** – Search and browse available rooms and facilities.
-- **Floor Navigation** – Navigate different floors of the building.
-- **Problem Reporting** – Submit reports about issues or concerns within the building.
+## 🌟 About Findr
 
-### For Administrators
-- **Admin Dashboard** – Access and manage administrative functions.
-- **Report Management** – View and manage reports submitted by users.
-- **Report Monitoring** – Monitor reported building concerns.
+Ever had trouble finding a classroom, office, or facility inside the CICS building?
 
-## Technologies Used
+**Findr** is a web-based building navigation and reporting system designed to make exploring the CICS building easier, faster, and more convenient.
+
+With an interactive building guide, users can locate rooms, explore different floors, find important facilities, and report building-related concerns — all in one platform!
+
+Whether you're a student, faculty member, or staff, Findr helps you find what you're looking for.
+
+## ✨ Key Features
+
+### 👥 User Features
+
+| Feature | Description |
+|---|---|
+| 🔐 User Authentication | Secure account registration and login. |
+| 🔑 Password Recovery | Recover access to your account. |
+| 🗺️ Interactive Building Map | Explore the CICS building through an interactive map. |
+| 🚪 Room Directory | Search and locate classrooms, offices, and facilities. |
+| 🏢 Floor Navigation | Browse the different floors of the building. |
+| 📢 Problem Reporting | Submit concerns and report issues within the building. |
+
+### 🛠️ Admin Features
+
+| Feature | Description |
+|---|---|
+| 📊 Admin Dashboard | Access administrative tools and system information. |
+| 📋 Report Management | View and manage user-submitted reports. |
+| 🔎 Report Monitoring | Monitor building concerns and reported issues. |
+
+## 💻 Technologies Used
+
+Findr combines different web technologies to provide an interactive and functional experience.
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=html,css,js,nodejs,express,supabase,git,github,vercel" />
+</p>
 
 | Technology | Purpose |
 |---|---|
-| HTML5 | Structures the web pages |
-| CSS3 | Handles styling and responsive layouts |
-| JavaScript | Provides interactive functionality |
-| Node.js | Runs the backend environment |
-| Express.js | Handles server-side requests and routes |
-| Supabase | Provides database and authentication services |
-| SQL | Manages database structure and queries |
-| Vercel | Deployment and hosting platform |
-| Git & GitHub | Version control and source code management |
+| 🌐 HTML5 | Structures the web pages. |
+| 🎨 CSS3 | Handles the design and responsive layouts. |
+| ⚡ JavaScript | Adds interactive functionality. |
+| 🟢 Node.js | Provides the backend runtime environment. |
+| 🚀 Express.js | Handles server-side requests and routes. |
+| 🗄️ Supabase | Provides database and authentication services. |
+| 📝 SQL | Manages database structure and queries. |
+| ▲ Vercel | Hosts and deploys the application. |
+| 🔧 Git & GitHub | Manages source code and version control. |
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 Findr/
 │
-├── backend/
+├── 📂 backend/
 │   ├── db.js
 │   ├── email.js
 │   └── server.js
 │
-├── public/
+├── 📂 public/
 │   ├── index.html
-│   ├── css/
+│   ├── 📂 css/
 │   │   └── style.css
-│   └── js/
+│   └── 📂 js/
 │       └── app.js
 │
-├── supabase/
+├── 📂 supabase/
 │   ├── schema.sql
 │   ├── cics-building-map.sql
 │   ├── add-auth-user-link.sql
 │   └── supabase-auth-migration.sql
 │
-├── scripts/
+├── 📂 scripts/
 │   └── migrate-auth-users.js
 │
-├── uploads/
+├── 📂 uploads/
 │
-├── package.json
-├── .env.example
-├── .gitignore
-└── README.md
+├── 📄 package.json
+├── 📄 .env.example
+├── 📄 .gitignore
+└── 📄 README.md
 ```
 
-## Installation and Setup
+## ⚙️ Getting Started
 
-Follow these instructions to run Findr on your local machine.
+Want to explore Findr on your local machine? Follow these steps!
 
-### 1. Clone the Repository
+### 📌 Prerequisites
+
+Make sure you have the following installed:
+
+- [Node.js](https://nodejs.org/)
+- [Git](https://git-scm.com/)
+- A [Supabase](https://supabase.com/) account
+
+### 1️⃣ Clone the Repository
 
 ```bash
 git clone https://github.com/Jam-png/Findr.git
 ```
 
-### 2. Navigate to the Project Directory
+### 2️⃣ Open the Project Folder
 
 ```bash
 cd Findr
 ```
 
-### 3. Install Dependencies
+### 3️⃣ Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 4. Configure Environment Variables
+### 4️⃣ Set Up Environment Variables
 
 Create a `.env` file in the root directory using `.env.example` as your reference.
 
-Add the required Supabase credentials and other environment variables specified in the example file.
+Add the required Supabase credentials and other configuration values.
 
-**Important:** Never share or commit your private API keys, passwords, or environment variables to GitHub.
+> ⚠️ **Reminder:** Never upload your `.env` file or expose private API keys and passwords on GitHub.
 
-### 5. Configure the Database
+### 5️⃣ Configure Supabase
 
-Set up your Supabase project and configure the required database tables and authentication settings using the SQL files provided in the `supabase/` directory.
+1. Create a Supabase project.
+2. Configure the required database tables.
+3. Run the SQL scripts provided in the `supabase/` directory as appropriate.
+4. Configure authentication settings and other required services.
 
-### 6. Run the Project
+### 6️⃣ Run Findr
 
-Start the development server:
+Start the application using:
 
 ```bash
 npm start
 ```
 
-### 7. Open the Application
+### 7️⃣ Open in Your Browser
 
-Once the server is running, open your browser and visit:
+Visit the following address:
 
 ```text
 http://localhost:3000
 ```
 
-## Available Commands
+🎉 **You're all set!** You can now explore Findr locally.
 
-| Command | Description |
-|---|---|
-| `npm install` | Installs project dependencies |
-| `npm run check` | Runs the project's configured checks |
-| `npm start` | Starts the application server |
+## 🚀 Deployment
 
-## Deployment
+Findr uses **Vercel** for application deployment.
 
-Findr uses Vercel for deployment.
+To deploy:
 
-To deploy the application:
+1. Push your latest changes to GitHub.
+2. Import the repository into Vercel.
+3. Configure the required environment variables.
+4. Verify your Supabase database and authentication settings.
+5. Deploy your application.
+6. Test the deployed website and its features.
 
-1. Push the latest project changes to GitHub.
-2. Import the Findr repository into Vercel.
-3. Configure the required environment variables in Vercel.
-4. Verify the Supabase configuration.
-5. Deploy the application.
-6. Test the deployed website to ensure its features work correctly.
+## 🎯 Project Goals
 
-## Project Purpose
+Findr aims to:
 
-Findr aims to improve accessibility and convenience within the CICS building by providing a centralized platform for building navigation and issue reporting.
+- 🧭 Make navigating the CICS building easier.
+- 🔍 Help users quickly locate rooms and facilities.
+- 🏢 Provide an accessible building directory.
+- 📢 Give users a convenient way to report building concerns.
+- 🛠️ Help administrators monitor and manage submitted reports.
 
-Through its interactive map, room directory, and reporting functionality, the system helps users locate important facilities while allowing administrators to monitor and manage building-related concerns.
+## 🔗 Project Repository
 
-## Repository
+<p align="center">
+  <a href="https://github.com/Jam-png/Findr">
+    <img src="https://img.shields.io/badge/GitHub-Explore%20Findr-181717?style=for-the-badge&logo=github" />
+  </a>
+</p>
 
-**GitHub:** https://github.com/Jam-png/Findr
+**Repository:** [github.com/Jam-png/Findr](https://github.com/Jam-png/Findr)
 
 ---
 
-**Findr | CICS Building Guide**
-
-*Making campus navigation easier, one location at a time.*
+<p align="center">
+  🧭 <b>FINDR</b>
+  <br/>
+  <i>Find your way. Every space, one guide.</i>
+  <br/><br/>
+  Made with ❤️ for the CICS Community.
+</p>
